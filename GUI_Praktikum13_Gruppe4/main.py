@@ -1,16 +1,65 @@
-# This is a sample Python script.
+import tkinter as tk
+from tkinter import messagebox
 
-# Press Strg+F5 to execute it or replace it with your code.
-# Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
+# Funktion für die Menüoptionen
 
-
-def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press F9 to toggle the breakpoint.
+def programm_beenden():
+    root.destroy()
 
 
-# Press the green button in the gutter to run the script.
-if __name__ == '__main__':
-    print_hi('PyCharm')
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+# Berechnung basierend auf der Auswahl
+#def berechnen():
+
+
+def Luhnformel_test():
+    rootLF=tk.Tk()
+    rootLF.geometry("400x420")
+    rootLF.title("Luhn-Formel-Test")
+
+    # Label hinzufügen
+    label = tk.Label(rootLF, text="Bitte geben Sie eine Zahl ein:")
+    label.pack(pady=10)
+
+    # Eingabefeld (Edit-Feld) hinzufügen
+    entry_feld = tk.Entry(rootLF, width=30)
+    entry_feld.pack(pady=10)
+
+    # Variable für die Radio-Buttons (Speichert die Auswahl)
+    auswahl_var = tk.StringVar(value="Keine Auswahl")
+
+    # Radio-Buttons erstellen
+    radio1 = tk.Radiobutton(rootLF, text="Prüfziffer berechnen", variable=auswahl_var, value="Prüfziffer berechnen")
+    radio1.pack()
+
+    radio2 = tk.Radiobutton(rootLF, text="Zahl überprüfen", variable=auswahl_var, value="Zahl überprüfen")
+    radio2.pack()
+
+    LuhnFormel = tk.Button(rootLF, text="Luhn-Formel")
+    LuhnFormel.pack(pady=20)
+
+    verlassen = tk.Button(rootLF,text = "Verlassen", command=rootLF.destroy)
+    verlassen.pack(pady=20)
+
+# Hauptfenster erstellen
+root = tk.Tk()
+root.title("Menü-Beispiel")
+root.geometry("400x300")
+
+# Menüleiste erstellen
+menüleiste = tk.Menu(root)
+
+# Menü "Datei" erstellen
+datei_menu = tk.Menu(menüleiste, tearoff=0)
+datei_menu.add_command(label="Beenden", command=programm_beenden)
+menüleiste.add_cascade(label="Datei", menu=datei_menu)
+
+# Menü "Luhnformel" erstellen
+Luhnformel_test_menu = tk.Menu(menüleiste, tearoff=0)
+menüleiste.add_cascade(label="Luhn-Formel-Test", command=Luhnformel_test)
+
+# Menüleiste dem Fenster hinzufügen
+root.config(menu=menüleiste)
+
+# Hauptschleife starten
+root.mainloop()
