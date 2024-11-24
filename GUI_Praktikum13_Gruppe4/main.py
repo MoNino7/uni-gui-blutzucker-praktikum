@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import messagebox
+import customtkinter as CTK
 
 # Funktion zur Berechnung der Prüfziffer nach der Luhn-Formel
 def Prüfziffer_berechnen(number):
@@ -20,30 +21,30 @@ def Zahl_Überprüfen(number):
 # Funktion zum Öffnen des Luhn-Formel-Test-Fensters
 def Luhnformel_test():
 
-    rootLF = tk.Toplevel(root)
+    rootLF = CTK.CTkToplevel(root)
     rootLF.geometry("400x420")
     rootLF.title("Luhn-Formel-Test")
 
     # Label hinzufügen
-    label = tk.Label(rootLF, text="Bitte geben Sie eine Zahl ein:")
+    label = CTK.CTkLabel(rootLF, text="Bitte geben Sie eine Zahl ein:")
     label.pack(pady=10)
 
     # Eingabefeld (Edit-Feld) hinzufügen
-    entry_feld = tk.Entry(rootLF, width=30)
-    entry_feld.pack(pady=10)
+    entry_feld = CTK.CTkEntry(rootLF, width=100)
+    entry_feld.pack(pady=5)
 
     # Variable für die Radio-Buttons (Speichert die Auswahl)
     auswahl_var = tk.StringVar(value="Prüfziffer berechnen")
 
     # Radio-Buttons erstellen
-    radio1 = tk.Radiobutton(rootLF, text="Prüfziffer berechnen", variable=auswahl_var, value="Prüfziffer berechnen")
+    radio1 = CTK.CTkRadioButton(rootLF, text="Prüfziffer berechnen", variable=auswahl_var, value="Prüfziffer berechnen")
     radio1.place(x=100, y=80)
 
-    radio2 = tk.Radiobutton(rootLF, text="Zahl überprüfen", variable=auswahl_var, value="Zahl überprüfen")
+    radio2 = CTK.CTkRadioButton(rootLF, text="Zahl überprüfen", variable=auswahl_var, value="Zahl überprüfen")
     radio2.place(x=100, y=100)
 
     # Ergebnisanzeige
-    result_label = tk.Label(rootLF, text="Ergebnis: ", font=("Arial", 12))
+    result_label = CTK.CTkLabel(rootLF, text="Ergebnis: ", font=("Arial", 12))
     result_label.place(x=100, y=200)
 
     # Button auswählen
@@ -61,30 +62,34 @@ def Luhnformel_test():
             result_label.config(text=f"Gültig: {'Ja' if is_valid else 'Nein'}")
 
     # Buttons erstellen
-    LuhnFormel = tk.Button(rootLF, text="Luhn-Formel", command=L_luhn)
+    LuhnFormel = CTK.CTkButton(rootLF, text="Luhn-Formel", command=L_luhn)
     LuhnFormel.place(x=160, y=150)
 
-    verlassen = tk.Button(rootLF, text="Verlassen", command=rootLF.destroy)
-    verlassen.place(x=170, y=250)
+    verlassen = CTK.CTkButton(rootLF, text="Verlassen", command=rootLF.destroy)
+    verlassen.pack(side="right",pady=5)
 
-# Funktion für das Menü "Beenden"
+
 def programm_beenden():
     root.destroy()
 
 # Hauptfenster erstellen
-root = tk.Tk()
-root.title("Menü-Beispiel")
-root.geometry("400x300")
+
+CTK.set_appearance_mode("dark")
+CTK.set_default_color_theme("dark-blue")
+
+root = CTK.CTk()
+root.geometry("500x350")
+
+Frame=CTK.CTkFrame(master=root);
+Frame.pack(pady=20,padx=50,fill="both",expand=True)
 
 # Menüleiste erstellen
 menüleiste = tk.Menu(root)
 
-# Menü "Datei" erstellen
 datei_menu = tk.Menu(menüleiste, tearoff=0)
 datei_menu.add_command(label="Beenden", command=programm_beenden)
 menüleiste.add_cascade(label="Datei", menu=datei_menu)
 
-# Menü "Luhn-Formel-Test" erstellen
 menüleiste.add_command(label="Luhn-Formel-Test", command=Luhnformel_test)
 
 # Menüleiste dem Fenster hinzufügen
