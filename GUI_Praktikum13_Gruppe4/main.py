@@ -38,14 +38,14 @@ def Luhnformel_test():
 
     # Radio-Buttons erstellen
     radio1 = CTK.CTkRadioButton(rootLF, text="Prüfziffer berechnen", variable=auswahl_var, value="Prüfziffer berechnen")
-    radio1.place(x=100, y=80)
+    radio1.pack(pady=5)
 
     radio2 = CTK.CTkRadioButton(rootLF, text="Zahl überprüfen", variable=auswahl_var, value="Zahl überprüfen")
-    radio2.place(x=100, y=100)
+    radio2.pack(pady=5)
 
     # Ergebnisanzeige
-    result_label = CTK.CTkLabel(rootLF, text="Ergebnis: ", font=("Arial", 12))
-    result_label.place(x=100, y=200)
+    result_label = CTK.CTkLabel(rootLF, text="Ergebnis: ", font=("Arial", 20))
+    result_label.pack(pady=10)
 
     # Button auswählen
     def L_luhn():
@@ -56,17 +56,22 @@ def Luhnformel_test():
 
         if auswahl_var.get() == "Prüfziffer berechnen":  # Prüfziffer berechnen
             result = Prüfziffer_berechnen(input_value)
-            result_label.config(text=f"Prüfziffer: {result}")
+            result_label.configure(text=f"Prüfziffer: {result}")
         elif auswahl_var.get() == "Zahl überprüfen":  # Zahl überprüfen
             is_valid = Zahl_Überprüfen(input_value)
-            result_label.config(text=f"Gültig: {'Ja' if is_valid else 'Nein'}")
+            result_label.configure(text=f"Gültig: {'Ja' if is_valid else 'Nein'}")
+
+        if not is_valid:
+            entry_feld.configure(fg_color="red")  
+        else:
+            entry_feld.configure(fg_color="green")
 
     # Buttons erstellen
     LuhnFormel = CTK.CTkButton(rootLF, text="Luhn-Formel", command=L_luhn)
-    LuhnFormel.place(x=160, y=150)
+    LuhnFormel.pack(pady=10)
 
     verlassen = CTK.CTkButton(rootLF, text="Verlassen", command=rootLF.destroy)
-    verlassen.pack(side="right",pady=5)
+    verlassen.pack(padx=5)
 
 
 def programm_beenden():
@@ -74,7 +79,7 @@ def programm_beenden():
 
 # Hauptfenster erstellen
 
-CTK.set_appearance_mode("dark")
+CTK.set_appearance_mode("light")
 CTK.set_default_color_theme("dark-blue")
 
 root = CTK.CTk()
