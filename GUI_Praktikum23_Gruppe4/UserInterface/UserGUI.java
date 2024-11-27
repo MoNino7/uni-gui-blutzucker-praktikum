@@ -1,22 +1,34 @@
 import javax.swing.*;
-
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.sql.Time;
 
 public class UserGUI extends JFrame{
 
     JFrame frame;
-    JPanel Panel;
-    JButton button;
-
+    JPanel panel;
+    JButton speichern,auswerten;
+    JMenuBar menuLeiste;
+    JMenu dateiMenu;
+    JMenuItem beenden,masseinheitMenu;
     JTextField JTName, JTGeburtstag, JTVorname,JTDatum,JTUhrzeit,JTBlutzuckerwert,JTMahlzeitgroesse,JTMedikation,JTBewegung;
-    JLabel LName,LGeburtstag,LVorname,LDatum,LUhrzeit,LBlutzuckerwert,LMahlzeitgroesse,LMedikation,LBewegung;
+    JLabel LName,LGeburtstag,LVorname,LDatum,LUhrzeit,LBlutzuckerwert,LMahlzeitgroesse,LMedikation,LBewegung,auswahl;
+
+    int masseinheit=2;
 
 
     UserGUI(){
 
-        Panel= new JPanel();
+        panel = new JPanel();
 
-        button=new JButton();
+        menuLeiste = new JMenuBar();
+        dateiMenu = new JMenu("Datei");
+        beenden= new JMenuItem("Beenden");
+        masseinheitMenu= new JMenuItem("Masseinheit festlegen");
+
+        speichern=new JButton("Speichern");
+        auswerten=new JButton("Auswerten");
 
         JTName = new JTextField();
         JTGeburtstag = new JTextField();
@@ -35,48 +47,134 @@ public class UserGUI extends JFrame{
         LUhrzeit= new JLabel("Uhrzeit:");
         LBlutzuckerwert= new JLabel("Gemessener Blutzuckerwert:");
         LMahlzeitgroesse= new JLabel("Mahlzeit Groesse:");
-        LMedikation= new JLabel("Medikation");
-        LBewegung= new JLabel("Koerperliche Bewegung");
+        LMedikation= new JLabel("Medikation:");
+        LBewegung= new JLabel("Koerperliche Bewegung:");
+        auswahl = new JLabel("Ausgewählte Maßeinheit: " + (masseinheit == 1 ? "mmol" : "mg/dL"));
 
-
-
+        Dimension textFieldDimension = new Dimension(200, 20);
+        setTextFieldSize(JTName, textFieldDimension);
+        setTextFieldSize(JTGeburtstag, textFieldDimension);
+        setTextFieldSize(JTVorname, textFieldDimension);
+        setTextFieldSize(JTDatum, textFieldDimension);
+        setTextFieldSize(JTUhrzeit, textFieldDimension);
+        setTextFieldSize(JTBlutzuckerwert, textFieldDimension);
+        setTextFieldSize(JTMahlzeitgroesse, textFieldDimension);
+        setTextFieldSize(JTMedikation, textFieldDimension);
+        setTextFieldSize(JTBewegung, textFieldDimension);
+          
         frame = new JFrame("Blutzucker-Dokumentation");
         frame.setBounds(100, 100, 600, 600);
 
-        frame.add(Panel);
-        Panel.setLayout(new GridLayout(10,2));
+        frame.add(panel);
+        frame.setJMenuBar(menuLeiste);
+        dateiMenu.add(beenden);
+        menuLeiste.add(dateiMenu);
+        menuLeiste.add(masseinheitMenu);
 
-        Panel.add(LName);
-        Panel.add(JTName);
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
-        Panel.add(LVorname);
-        Panel.add(JTVorname);
+        panel.add(LName);
+        panel.add(JTName);
+        panel.add(Box.createVerticalStrut(10));
 
-        Panel.add(LGeburtstag);
-        Panel.add(JTGeburtstag);
+        panel.add(LVorname);
+        panel.add(JTVorname);
+        panel.add(Box.createVerticalStrut(10));
 
-        Panel.add(LDatum);
-        Panel.add(JTDatum);
+        panel.add(LGeburtstag);
+        panel.add(JTGeburtstag);
+        panel.add(Box.createVerticalStrut(10));
 
-        Panel.add(LUhrzeit);
-        Panel.add(JTUhrzeit);
+        panel.add(LDatum);
+        panel.add(JTDatum);
+        panel.add(Box.createVerticalStrut(10));
 
-        Panel.add(LMedikation);
-        Panel.add(JTMedikation);
+        panel.add(LUhrzeit);
+        panel.add(JTUhrzeit);
+        panel.add(Box.createVerticalStrut(10));
 
-        Panel.add(LBewegung);
-        Panel.add(JTBewegung);
+        panel.add(LMedikation);
+        panel.add(JTMedikation);
+        panel.add(Box.createVerticalStrut(10));
 
-        Panel.add(LBlutzuckerwert);
-        Panel.add(JTBlutzuckerwert);
+        panel.add(LBewegung);
+        panel.add(JTBewegung);
+        panel.add(Box.createVerticalStrut(10));
 
-        Panel.add(LMahlzeitgroesse);
-        Panel.add(JTMahlzeitgroesse);
+        panel.add(LBlutzuckerwert);
+        panel.add(JTBlutzuckerwert);
+        panel.add(Box.createVerticalStrut(10));
 
+        panel.add(LMahlzeitgroesse);
+        panel.add(JTMahlzeitgroesse);
+        panel.add(Box.createVerticalStrut(10));
 
-        Panel.setVisible(true);
+        panel.add(auswahl);
+        panel.add(Box.createVerticalStrut(10));
+        panel.add(Box.createVerticalStrut(10));
+
+        panel.add(speichern);
+        panel.add(Box.createVerticalStrut(10));
+
+        panel.add(auswerten);
+
+        panel.setVisible(true);
         frame.setVisible(true);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-    }
 
+        beenden.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                System.exit(0);
+
+            }
+        });
+
+        masseinheitMenu.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JFrame masseinheitFenster = new JFrame("Masseinheit Festlegen");
+                masseinheitFenster.setBounds(100, 100, 600, 600);
+
+                JPanel panelEinheit= new JPanel();
+                panelEinheit.setLayout(new FlowLayout());
+
+                JRadioButton mgdl = new JRadioButton("mg/dl");
+                JRadioButton mmol= new JRadioButton("mmol/l");
+
+                panelEinheit.add(Box.createVerticalStrut(10));
+
+                JButton uebernehmen=new JButton("OK");
+
+                ButtonGroup group = new ButtonGroup();
+                group.add(mgdl);
+                group.add(mmol);
+
+                panelEinheit.add(mgdl);
+                panelEinheit.add(mmol);
+                panelEinheit.add(uebernehmen);
+
+                masseinheitFenster.add(panelEinheit);
+
+                masseinheitFenster.setVisible(true);
+                panelEinheit.setVisible(true);
+                masseinheitFenster.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+                mmol.addActionListener(evt -> masseinheit = 1);
+                mgdl.addActionListener(evt -> masseinheit = 2);
+
+                uebernehmen.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        auswahl.setText("Ausgewählte Maßeinheit: " + (masseinheit == 1 ? "mmol" : "mg/dL"));
+                        masseinheitFenster.dispose();
+                    }
+                });
+            }
+        });
+    }
+    private void setTextFieldSize(JTextField textField, Dimension dimension) {
+        textField.setPreferredSize(dimension);
+        textField.setMaximumSize(dimension);
+    }
 }
