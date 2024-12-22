@@ -1,30 +1,44 @@
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import static java.awt.Color.*;
 
 public class FrameGuiPraktikum23 extends JFrame {
+
+    // Globale Variablen
+    private final JTextField geburtstagEingabe;
+    private final JTextField zeitstempelDatum;
+    private final JTextField zeitstempelUhrzeit;
+    private final JTextField mahlzeitengroesseEingabe;
+    private final JTextField medikationEingabe;
+    private final JTextField Angaben1;
+    public Patient patient;
+    private final JTextField nameEingabe;
+    private final JTextField vornameEingabe;
+
     private JTextField blutzuckerwertEingabe;
     private JTextField blutzuckerwertEinheit;
     private JButton auswerten;
 
+
     FrameGuiPraktikum23() {
 
-        this.setDefaultCloseOperation(3);
-        this.setSize(600, 500);
-        this.setTitle("Dokumentation der Blutzuckerwerte");
+        setDefaultCloseOperation(3);
+        setSize(600, 500);
+        setTitle("Dokumentation der Blutzuckerwerte");
 
         ImageIcon image = new ImageIcon("medical_logo.jpg");
-        this.setIconImage(image.getImage());
-        this.getContentPane().setBackground(new Color(255, 255, 255));
-        this.setResizable(false);
-        this.setLayout((LayoutManager)null);
+        setIconImage(image.getImage());
+        getContentPane().setBackground(new Color(255, 255, 255));
+        setResizable(false);
+        setLayout((LayoutManager)null);
 
         JLabel nameText = new JLabel("Name:");
         nameText.setForeground(Color.black);
@@ -71,31 +85,39 @@ public class FrameGuiPraktikum23 extends JFrame {
         Angaben.setBounds(50, 330, 400, 30);
         this.add(Angaben);
 
-        this.auswerten = new JButton("Auswerten");
-        this.auswerten.setForeground(Color.black);
-        this.auswerten.setBounds(50, 370, 400, 30);
-        this.add(this.auswerten);
+        auswerten = new JButton("Auswerten");
+        auswerten.setForeground(Color.black);
+        auswerten.setBackground(GRAY);
+        auswerten.setBounds(300, 400, 200, 30);
+        add(this.auswerten);
+        auswerten.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                speichereDaten();
+            }
+        });
 
-        JTextField nameEingabe = new JTextField();
+
+        nameEingabe = new JTextField();
         nameEingabe.setBounds(300, 10, 200, 30);
         this.add(nameEingabe);
 
-        JTextField vornameEingabe = new JTextField();
+        vornameEingabe = new JTextField();
         vornameEingabe.setBounds(300, 50, 200, 30);
         //vornameEingabe.setBorder(null);
         this.add(vornameEingabe);
 
-        JTextField geburtstagEingabe = new JTextField();
+        geburtstagEingabe = new JTextField();
         geburtstagEingabe.setBounds(300, 90, 200, 30);
         this.add(geburtstagEingabe);
 
-        JTextField zeitstempelDatum = new JTextField();
+        zeitstempelDatum = new JTextField();
         zeitstempelDatum.setBounds(300, 130, 200, 30);
         zeitstempelDatum.setBackground(white);
         zeitstempelDatum.setBorder(null);
         zeitstempelDatum.setEditable(false);
 
-        JTextField zeitstempelUhrzeit = new JTextField();
+        zeitstempelUhrzeit = new JTextField();
         zeitstempelUhrzeit.setBounds(300, 170, 200, 30);
         zeitstempelUhrzeit.setBackground(white);
         zeitstempelUhrzeit.setBorder(null);
@@ -111,26 +133,26 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.add(zeitstempelDatum);
         this.add(zeitstempelUhrzeit);
 
-        this.blutzuckerwertEingabe = new JTextField();
-        this.blutzuckerwertEingabe.setBounds(300, 210, 150, 30);
+        blutzuckerwertEingabe = new JTextField();
+        blutzuckerwertEingabe.setBounds(300, 210, 150, 30);
         this.add(this.blutzuckerwertEingabe);
 
-        this.blutzuckerwertEinheit = new JTextField("mmol/l");
-        this.blutzuckerwertEinheit.setBounds(450, 210, 50, 30);
-        this.blutzuckerwertEinheit.setEditable(false);
-        this.blutzuckerwertEinheit.setBackground(white);
-        this.blutzuckerwertEinheit.setBorder(null);
+        blutzuckerwertEinheit = new JTextField("mmol/l");
+        blutzuckerwertEinheit.setBounds(450, 210, 50, 30);
+        blutzuckerwertEinheit.setEditable(false);
+        blutzuckerwertEinheit.setBackground(white);
+        blutzuckerwertEinheit.setBorder(null);
         this.add(this.blutzuckerwertEinheit);
 
-        JTextField mahlzeitengroesseEingabe = new JTextField();
+        mahlzeitengroesseEingabe = new JTextField();
         mahlzeitengroesseEingabe.setBounds(300, 250, 200, 30);
         this.add(mahlzeitengroesseEingabe);
 
-        JTextField medikationEingabe = new JTextField();
+        medikationEingabe = new JTextField();
         medikationEingabe.setBounds(300, 290, 200, 30);
         this.add(medikationEingabe);
 
-        JTextField Angaben1 = new JTextField();
+        Angaben1 = new JTextField();
         Angaben1.setBounds(300, 330, 200, 30);
         this.add(Angaben1);
 
@@ -153,51 +175,113 @@ public class FrameGuiPraktikum23 extends JFrame {
                 FrameGuiPraktikum23.this.masseinheitRadioButtonWindow();
             }
         });
+        this.setLocationRelativeTo(null);
         this.setVisible(true);
     }
+
 
     public void masseinheitRadioButtonWindow() {
         JFrame radioFrame = new JFrame("RadioButton Auswahl");
         radioFrame.setDefaultCloseOperation(2);
         radioFrame.setSize(300, 200);
+        radioFrame.setLayout(new BorderLayout());
 
         JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, 1));
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS)); // Vertikale Anordnung
 
         JRadioButton optionMMOL = new JRadioButton("mmol/l");
         JRadioButton optionMG = new JRadioButton("mg/dl");
 
         optionMMOL.setSelected(true);
 
+        // Event-Listener für die Radio-Buttons
         optionMMOL.addItemListener(new ItemListener() {
             public void itemStateChanged(ItemEvent e) {
-                if (e.getStateChange() == 1) {
+                if (e.getStateChange() == ItemEvent.SELECTED) {
                     FrameGuiPraktikum23.this.blutzuckerwertEinheit.setText("mmol/l");
                     double blutzucker = Double.parseDouble(FrameGuiPraktikum23.this.blutzuckerwertEingabe.getText());
                     FrameGuiPraktikum23.this.blutzuckerwertEingabe.setText(String.valueOf(blutzucker / 18.0));
                 }
-
             }
         });
 
         optionMG.addItemListener(new ItemListener() {
             public void itemStateChanged(ItemEvent e) {
-                if (e.getStateChange() == 1) {
+                if (e.getStateChange() == ItemEvent.SELECTED) {
                     FrameGuiPraktikum23.this.blutzuckerwertEinheit.setText("mg/dl");
                     double blutzucker = Double.parseDouble(FrameGuiPraktikum23.this.blutzuckerwertEingabe.getText());
                     FrameGuiPraktikum23.this.blutzuckerwertEingabe.setText(String.valueOf(blutzucker * 18.0));
                 }
-
             }
         });
 
+        // ButtonGroup für die Radio-Buttons
         ButtonGroup group = new ButtonGroup();
-
         group.add(optionMMOL);
         group.add(optionMG);
+
+        // Panel füllt die Radio-Buttons hinzu
         panel.add(optionMMOL);
         panel.add(optionMG);
-        radioFrame.add(panel);
+
+        // Bestätigungs-Button
+        JButton bestaetigenButton = new JButton("Bestätigen");
+        bestaetigenButton.setBackground(GRAY);
+        bestaetigenButton.addActionListener(e -> radioFrame.dispose());
+
+        // Hinzufügen der Elemente zum JFrame
+        radioFrame.add(panel, BorderLayout.CENTER); // Mittig platzieren
+        radioFrame.add(bestaetigenButton, BorderLayout.SOUTH); // Knopf unten platzieren
+
+        radioFrame.setLocationRelativeTo(null); // Fenster mittig auf dem Bildschirm anzeigen
         radioFrame.setVisible(true);
     }
+
+
+    private void speichereDaten() {
+        try {
+            String name = nameEingabe.getText();
+            String vorname = vornameEingabe.getText();
+            String geburtstag = geburtstagEingabe.getText();
+            String datum = zeitstempelDatum.getText();
+            String uhrzeit = zeitstempelUhrzeit.getText();
+            String blutzucker = blutzuckerwertEingabe.getText();
+
+            // Daten validieren
+            if (name.isEmpty() || vorname.isEmpty() || geburtstag.isEmpty() || blutzucker.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Bitte alle Felder ausfüllen!");
+                return;
+            }
+
+            // Verbindung zur Datenbank
+            String dbUrl = ""; //Die URL von der DB einfügen
+            String username = "root"; //Benutzername von der DB
+            String password = "passwort"; //Passwort des Benutzers der DB
+            Connection conn = DriverManager.getConnection(dbUrl, username, password);
+
+            String sql = "INSERT INTO patienten (name, vorname, geburtstag, datum, uhrzeit, blutzucker) VALUES (?, ?, ?, ?, ?, ?)";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, name);
+            ps.setString(2, vorname);
+            ps.setString(3, geburtstag);
+            ps.setString(4, datum);
+            ps.setString(5, uhrzeit);
+            ps.setString(6, blutzucker);
+            ps.executeUpdate();
+
+            JOptionPane.showMessageDialog(this, "Daten erfolgreich gespeichert!");
+            conn.close();
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Fehler beim Speichern: " + ex.getMessage());
+        }
+    }
+
+
+    // Main-Methode
+    public static void main(String[] args) {
+        new FrameGuiPraktikum23();
+    }
+
+
+
 }
