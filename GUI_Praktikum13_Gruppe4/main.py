@@ -1,104 +1,107 @@
 import tkinter as tk
 from tkinter import messagebox
-import customtkinter as CTK
 
-# Funktion zur Berechnung der Prüfziffer nach der Luhn-Formel
-def Prüfziffer_berechnen(number):
-    digits = [int(d) for d in str(number)]
+# Function to calculate the check digit using the Luhn formula
+def calculate_check_digit(number):
+    digits = [int(digit) for digit in str(number)]
     for i in range(len(digits) - 2, -1, -2):
         digits[i] *= 2
         if digits[i] > 9:
             digits[i] -= 9
-    checksum = sum(digits) * 9 % 10
+    checksum = sum(digits) % 10
     return checksum
 
-# Funktion zur Überprüfung einer Zahl nach der Luhn-Formel
-def Zahl_Überprüfen(number):
-    digits = [int(d) for d in str(number)]
-    checksum = digits.pop(-1)
-    return Prüfziffer_berechnen("".join(map(str, digits))) == checksum
+# Function to validate the number using the Luhn formula
+def validate_number(number):
+    digits = [int(digit) for digit in str(number)]
+    for i in range(len(digits) - 2, -1, -2):
+        digits[i] *= 2
+        if digits[i] > 9:
+            digits[i] -= 9
+    checksum = sum(digits) % 10
+    return checksum == 0
 
-# Funktion zum Öffnen des Luhn-Formel-Test-Fensters
-def Luhnformel_test():
+# Function to open the Luhn formula test dialog
+def luhn_test_dialog():
+    # Create a new dialog window
+    dialog = tk.Toplevel(root)
+    dialog.geometry("400x300")
+    dialog.title("Luhn-Formel-Test")
 
-    rootLF = CTK.CTkToplevel(root)
-    rootLF.geometry("400x420")
-    rootLF.title("Luhn-Formel-Test")
-
-    # Label hinzufügen
-    label = CTK.CTkLabel(rootLF, text="Bitte geben Sie eine Zahl ein:")
+    # Label for instructions
+    label = tk.Label(dialog, text="Bitte geben Sie eine Zahl ein:")
     label.pack(pady=10)
 
-    # Eingabefeld (Edit-Feld) hinzufügen
-    entry_feld = CTK.CTkEntry(rootLF, width=100)
-    entry_feld.pack(pady=5)
+    # Entry field for the number
+    number_entry = tk.Entry(dialog, width=20)
+    number_entry.pack(pady=10)
 
-    # Variable für die Radio-Buttons (Speichert die Auswahl)
-    auswahl_var = tk.StringVar(value="Prüfziffer berechnen")
+    # Variable to store the selected option (Calculate check digit or Validate number)
+    selected_option = tk.StringVar(value="Prüfziffer berechnen")
 
-    # Radio-Buttons erstellen
-    radio1 = CTK.CTkRadioButton(rootLF, text="Prüfziffer berechnen", variable=auswahl_var, value="Prüfziffer berechnen")
-    radio1.pack(pady=5)
+    # Radio buttons to select whether to calculate the check digit or validate the number
+    radio_button1 = tk.Radiobutton(dialog, text="Prüfziffer berechnen", variable=selected_option, value="Prüfziffer berechnen")
+    radio_button1.pack(pady=5)
 
-    radio2 = CTK.CTkRadioButton(rootLF, text="Zahl überprüfen", variable=auswahl_var, value="Zahl überprüfen")
-    radio2.pack(pady=5)
+    radio_button2 = tk.Radiobutton(dialog, text="Zahl überprüfen", variable=selected_option, value="Zahl überprüfen")
+    radio_button2.pack(pady=5)
 
-    # Ergebnisanzeige
-    result_label = CTK.CTkLabel(rootLF, text="Ergebnis: ", font=("Arial", 20))
+    # Label to display the result
+    result_label = tk.Label(dialog, text="Ergebnis: ", font=("Arial", 14))
     result_label.pack(pady=10)
 
-    # Button auswählen
-    def L_luhn():
-        input_value = entry_feld.get()
+    # Function to process the input and calculate or validate the number
+    def process_input(event=None):
+        input_value = number_entry.get()
+
         if not input_value.isdigit():
             messagebox.showerror("Ungültige Eingabe", "Bitte geben Sie nur Zahlen ein.")
             return
 
-        if auswahl_var.get() == "Prüfziffer berechnen":  # Prüfziffer berechnen
-            result = Prüfziffer_berechnen(input_value)
-            result_label.configure(text=f"Prüfziffer: {result}")
-        elif auswahl_var.get() == "Zahl überprüfen":  # Zahl überprüfen
-            is_valid = Zahl_Überprüfen(input_value)
-            result_label.configure(text=f"Gültig: {'Ja' if is_valid else 'Nein'}")
+        if selected_option.get() == "Prüfziffer berechnen":
+            check_digit = calculate_check_digit(input_value)
+            result_label.config(text=f"Prüfziffer: {check_digit}")
+        elif selected_option.get() == "Zahl überprüfen":
+            is_valid = validate_number(input_value)
+            result_label.config(text=f"Gültig: {'Ja' if is_valid else 'Nein'}")
 
-        if not is_valid:
-            entry_feld.configure(fg_color="red")  
-        else:
-            entry_feld.configure(fg_color="green")
+        # Change the entry field color based on validity
+        if selected_option.get() == "Zahl überprüfen":
+            number_entry.config(bg="lightgreen" if is_valid else "lightcoral")
 
-    # Buttons erstellen
-    LuhnFormel = CTK.CTkButton(rootLF, text="Luhn-Formel", command=L_luhn)
-    LuhnFormel.pack(pady=10)
+    # Button to process the input
+    process_button = tk.Button(dialog, text="Luhn-Formel", command=process_input)
+    process_button.pack(pady=10)
 
-    verlassen = CTK.CTkButton(rootLF, text="Verlassen", command=rootLF.destroy)
-    verlassen.pack(padx=5)
+    # Bind the Enter key to process the input
+    dialog.bind('<Return>', process_input)
 
+    # Button to close the dialog
+    close_button = tk.Button(dialog, text="Verlassen", command=dialog.destroy)
+    close_button.pack(pady=5)
 
-def programm_beenden():
-    root.destroy()
+# Function to close the main window
+def close_program():
+    root.quit()
 
-# Hauptfenster erstellen
-
-CTK.set_appearance_mode("light")
-CTK.set_default_color_theme("dark-blue")
-
-root = CTK.CTk()
+# Main window setup
+root = tk.Tk()
 root.geometry("500x350")
+root.title("Luhn-Formel GUI")
 
-Frame=CTK.CTkFrame(master=root);
-Frame.pack(pady=20,padx=50,fill="both",expand=True)
+# Create the menu bar
+menu_bar = tk.Menu(root)
 
-# Menüleiste erstellen
-menüleiste = tk.Menu(root)
+# "File" menu with "Quit" option
+file_menu = tk.Menu(menu_bar, tearoff=0)
+file_menu.add_command(label="Beenden", command=close_program)
+menu_bar.add_cascade(label="Datei", menu=file_menu)
 
-datei_menu = tk.Menu(menüleiste, tearoff=0)
-datei_menu.add_command(label="Beenden", command=programm_beenden)
-menüleiste.add_cascade(label="Datei", menu=datei_menu)
+# "Luhn-Formel-Test" menu item to open the Luhn formula test dialog
+menu_bar.add_command(label="Luhn-Formel-Test", command=luhn_test_dialog)
 
-menüleiste.add_command(label="Luhn-Formel-Test", command=Luhnformel_test)
+# Add the menu to the main window
+root.config(menu=menu_bar)
 
-# Menüleiste dem Fenster hinzufügen
-root.config(menu=menüleiste)
-
-# Hauptschleife starten
+# Run the main loop to display the window
 root.mainloop()
