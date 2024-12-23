@@ -240,12 +240,17 @@ public class FrameGuiPraktikum23 extends JFrame {
 
     private void speichereDaten() {
         try {
+            // Lade den SQLite JDBC-Treiber
+            Class.forName("org.sqlite.JDBC");
+
+            // Eingabewerte aus Formularen holen
             String name = nameEingabe.getText();
             String vorname = vornameEingabe.getText();
             String geburtstag = geburtstagEingabe.getText();
             String datum = zeitstempelDatum.getText();
             String uhrzeit = zeitstempelUhrzeit.getText();
             String blutzucker = blutzuckerwertEingabe.getText();
+            String bemerkung = Angaben1.getText();
 
             // Daten validieren
             if (name.isEmpty() || vorname.isEmpty() || geburtstag.isEmpty() || blutzucker.isEmpty()) {
@@ -253,13 +258,27 @@ public class FrameGuiPraktikum23 extends JFrame {
                 return;
             }
 
-            // Verbindung zur Datenbank
-            String dbUrl = ""; //Die URL von der DB einfügen
-            String username = "root"; //Benutzername von der DB
-            String password = "passwort"; //Passwort des Benutzers der DB
-            Connection conn = DriverManager.getConnection(dbUrl, username, password);
+            // Verbindung zur SQLite-Datenbank
+            String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
+            Connection conn = DriverManager.getConnection(dbUrl);
 
-            String sql = "INSERT INTO patienten (name, vorname, geburtstag, datum, uhrzeit, blutzucker) VALUES (?, ?, ?, ?, ?, ?)";
+            // SQL zum Erstellen der Tabelle, falls sie noch nicht existiert
+            String createTableSQL = "CREATE TABLE IF NOT EXISTS patienten (" +
+                    "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "name TEXT NOT NULL, " +
+                    "vorname TEXT NOT NULL, " +
+                    "geburtstag TEXT NOT NULL, " +
+                    "datum TEXT NOT NULL, " +
+                    "uhrzeit TEXT NOT NULL, " +
+                    "blutzucker TEXT NOT NULL, " +
+                    "bemerkung TEXT);";
+
+            Statement stmt = conn.createStatement();
+            stmt.execute(createTableSQL);  // Tabelle erstellen, falls sie noch nicht existiert
+
+            // SQL zum Einfügen der Daten
+            String sql = "INSERT INTO patienten (name, vorname, geburtstag, datum, uhrzeit, blutzucker, bemerkung) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, name);
             ps.setString(2, vorname);
@@ -267,12 +286,16 @@ public class FrameGuiPraktikum23 extends JFrame {
             ps.setString(4, datum);
             ps.setString(5, uhrzeit);
             ps.setString(6, blutzucker);
+            ps.setString(7, bemerkung);
+
             ps.executeUpdate();
 
             JOptionPane.showMessageDialog(this, "Daten erfolgreich gespeichert!");
-            conn.close();
+            conn.close(); // Verbindung schließen
+
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Fehler beim Speichern: " + ex.getMessage());
+            ex.printStackTrace();  // Optional, um den Stacktrace für Debugging zu sehen
         }
     }
 
