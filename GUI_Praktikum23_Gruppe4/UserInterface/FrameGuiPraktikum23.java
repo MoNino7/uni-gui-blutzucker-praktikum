@@ -1,0 +1,310 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.Statement;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import static java.awt.Color.*;
+
+public class FrameGuiPraktikum23 extends JFrame {
+
+    // Globale Variablen
+    private final JTextField geburtstagEingabe;
+    private final JTextField zeitstempelDatum;
+    private final JTextField zeitstempelUhrzeit;
+    private final JTextField mahlzeitengroesseEingabe;
+    private final JTextField medikationEingabe;
+    private final JTextField Angaben1;
+    public Patient patient;
+    private final JTextField nameEingabe;
+    private final JTextField vornameEingabe;
+
+    private JTextField blutzuckerwertEingabe;
+    private JTextField blutzuckerwertEinheit;
+    private JButton auswerten;
+
+
+    FrameGuiPraktikum23() {
+
+        setDefaultCloseOperation(3);
+        setSize(600, 500);
+        setTitle("Dokumentation der Blutzuckerwerte");
+
+        ImageIcon image = new ImageIcon("medical_logo.jpg");
+        setIconImage(image.getImage());
+        getContentPane().setBackground(new Color(255, 255, 255));
+        setResizable(false);
+        setLayout((LayoutManager)null);
+
+        JLabel nameText = new JLabel("Name:");
+        nameText.setForeground(Color.black);
+        nameText.setBounds(50, 10, 200, 30);
+        this.add(nameText);
+
+        JLabel vornameText = new JLabel("Vorname :");
+        vornameText.setForeground(Color.black);
+        vornameText.setBounds(50, 50, 200, 30);
+        this.add(vornameText);
+
+        JLabel geburtstagText = new JLabel("Geburtstag :");
+        geburtstagText.setForeground(Color.black);
+        geburtstagText.setBounds(50, 90, 200, 30);
+        this.add(geburtstagText);
+
+        JLabel zeitstempelDatumText = new JLabel("Datum :");
+        zeitstempelDatumText.setForeground(Color.black);
+        zeitstempelDatumText.setBounds(50, 130, 200, 30);
+        this.add(zeitstempelDatumText);
+
+        JLabel zeitstempelUhrzeitText = new JLabel("Uhrzeit :");
+        zeitstempelUhrzeitText.setForeground(Color.black);
+        zeitstempelUhrzeitText.setBounds(50, 170, 200, 30);
+        this.add(zeitstempelUhrzeitText);
+
+        JLabel blutzuckerwertText = new JLabel("Blutzuckerwert :");
+        blutzuckerwertText.setForeground(Color.black);
+        blutzuckerwertText.setBounds(50, 210, 200, 30);
+        this.add(blutzuckerwertText);
+
+        JLabel mahlzeitengroesseText = new JLabel("Mahlzeitengröße :");
+        mahlzeitengroesseText.setForeground(Color.black);
+        mahlzeitengroesseText.setBounds(50, 250, 200, 30);
+        this.add(mahlzeitengroesseText);
+
+        JLabel medikationText = new JLabel("Medikation :");
+        medikationText.setForeground(Color.black);
+        medikationText.setBounds(50, 290, 200, 30);
+        this.add(medikationText);
+
+        JLabel Angaben = new JLabel("Bemerkungen :");
+        Angaben.setForeground(Color.black);
+        Angaben.setBounds(50, 330, 400, 30);
+        this.add(Angaben);
+
+        auswerten = new JButton("Auswerten");
+        auswerten.setForeground(Color.black);
+        auswerten.setBackground(GRAY);
+        auswerten.setBounds(300, 400, 200, 30);
+        add(this.auswerten);
+        auswerten.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                speichereDaten();
+            }
+        });
+
+
+        nameEingabe = new JTextField();
+        nameEingabe.setBounds(300, 10, 200, 30);
+        this.add(nameEingabe);
+
+        vornameEingabe = new JTextField();
+        vornameEingabe.setBounds(300, 50, 200, 30);
+        //vornameEingabe.setBorder(null);
+        this.add(vornameEingabe);
+
+        geburtstagEingabe = new JTextField();
+        geburtstagEingabe.setBounds(300, 90, 200, 30);
+        this.add(geburtstagEingabe);
+
+        zeitstempelDatum = new JTextField();
+        zeitstempelDatum.setBounds(300, 130, 200, 30);
+        zeitstempelDatum.setBackground(white);
+        zeitstempelDatum.setBorder(null);
+        zeitstempelDatum.setEditable(false);
+
+        zeitstempelUhrzeit = new JTextField();
+        zeitstempelUhrzeit.setBounds(300, 170, 200, 30);
+        zeitstempelUhrzeit.setBackground(white);
+        zeitstempelUhrzeit.setBorder(null);
+        zeitstempelUhrzeit.setEditable(false);
+
+        Timer timer = new Timer(1000, (e) -> {
+            String currentDate = (new SimpleDateFormat("dd.MM.yyyy")).format(new Date());
+            String currentTime = (new SimpleDateFormat("HH:mm:ss")).format(new Date());
+            zeitstempelDatum.setText(currentDate);
+            zeitstempelUhrzeit.setText(currentTime);
+        });
+        timer.start();
+        this.add(zeitstempelDatum);
+        this.add(zeitstempelUhrzeit);
+
+        blutzuckerwertEingabe = new JTextField();
+        blutzuckerwertEingabe.setBounds(300, 210, 150, 30);
+        this.add(this.blutzuckerwertEingabe);
+
+        blutzuckerwertEinheit = new JTextField("mmol/l");
+        blutzuckerwertEinheit.setBounds(450, 210, 50, 30);
+        blutzuckerwertEinheit.setEditable(false);
+        blutzuckerwertEinheit.setBackground(white);
+        blutzuckerwertEinheit.setBorder(null);
+        this.add(this.blutzuckerwertEinheit);
+
+        mahlzeitengroesseEingabe = new JTextField();
+        mahlzeitengroesseEingabe.setBounds(300, 250, 200, 30);
+        this.add(mahlzeitengroesseEingabe);
+
+        medikationEingabe = new JTextField();
+        medikationEingabe.setBounds(300, 290, 200, 30);
+        this.add(medikationEingabe);
+
+        Angaben1 = new JTextField();
+        Angaben1.setBounds(300, 330, 200, 30);
+        this.add(Angaben1);
+
+        JMenuBar menuBar = new JMenuBar();
+        JMenu dateiMenu = new JMenu("Datei");
+
+        JMenu masseinheitMenu = new JMenu("Maßeinheit festlegen");
+        JMenuItem beenden = new JMenuItem("Beenden");
+        dateiMenu.add(beenden);
+        menuBar.add(dateiMenu);
+        menuBar.add(masseinheitMenu);
+        this.setJMenuBar(menuBar);
+
+        beenden.addActionListener((e) -> {
+            System.exit(0);
+        });
+
+        masseinheitMenu.addMouseListener(new MouseAdapter() {
+            public void mousePressed(MouseEvent e) {
+                FrameGuiPraktikum23.this.masseinheitRadioButtonWindow();
+            }
+        });
+        this.setLocationRelativeTo(null);
+        this.setVisible(true);
+    }
+
+
+    public void masseinheitRadioButtonWindow() {
+        JFrame radioFrame = new JFrame("RadioButton Auswahl");
+        radioFrame.setDefaultCloseOperation(2);
+        radioFrame.setSize(300, 200);
+        radioFrame.setLayout(new BorderLayout());
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS)); // Vertikale Anordnung
+
+        JRadioButton optionMMOL = new JRadioButton("mmol/l");
+        JRadioButton optionMG = new JRadioButton("mg/dl");
+
+        optionMMOL.setSelected(true);
+
+        // Event-Listener für die Radio-Buttons
+        optionMMOL.addItemListener(new ItemListener() {
+            public void itemStateChanged(ItemEvent e) {
+                if (e.getStateChange() == ItemEvent.SELECTED) {
+                    FrameGuiPraktikum23.this.blutzuckerwertEinheit.setText("mmol/l");
+                    double blutzucker = Double.parseDouble(FrameGuiPraktikum23.this.blutzuckerwertEingabe.getText());
+                    FrameGuiPraktikum23.this.blutzuckerwertEingabe.setText(String.valueOf(blutzucker / 18.0));
+                }
+            }
+        });
+
+        optionMG.addItemListener(new ItemListener() {
+            public void itemStateChanged(ItemEvent e) {
+                if (e.getStateChange() == ItemEvent.SELECTED) {
+                    FrameGuiPraktikum23.this.blutzuckerwertEinheit.setText("mg/dl");
+                    double blutzucker = Double.parseDouble(FrameGuiPraktikum23.this.blutzuckerwertEingabe.getText());
+                    FrameGuiPraktikum23.this.blutzuckerwertEingabe.setText(String.valueOf(blutzucker * 18.0));
+                }
+            }
+        });
+
+        // ButtonGroup für die Radio-Buttons
+        ButtonGroup group = new ButtonGroup();
+        group.add(optionMMOL);
+        group.add(optionMG);
+
+        // Panel füllt die Radio-Buttons hinzu
+        panel.add(optionMMOL);
+        panel.add(optionMG);
+
+        // Bestätigungs-Button
+        JButton bestaetigenButton = new JButton("Bestätigen");
+        bestaetigenButton.setBackground(GRAY);
+        bestaetigenButton.addActionListener(e -> radioFrame.dispose());
+
+        // Hinzufügen der Elemente zum JFrame
+        radioFrame.add(panel, BorderLayout.CENTER); // Mittig platzieren
+        radioFrame.add(bestaetigenButton, BorderLayout.SOUTH); // Knopf unten platzieren
+
+        radioFrame.setLocationRelativeTo(null); // Fenster mittig auf dem Bildschirm anzeigen
+        radioFrame.setVisible(true);
+    }
+
+
+    private void speichereDaten() {
+        try {
+            // Lade den SQLite JDBC-Treiber
+            Class.forName("org.sqlite.JDBC");
+
+            // Eingabewerte aus Formularen holen
+            String name = nameEingabe.getText();
+            String vorname = vornameEingabe.getText();
+            String geburtstag = geburtstagEingabe.getText();
+            String datum = zeitstempelDatum.getText();
+            String uhrzeit = zeitstempelUhrzeit.getText();
+            String blutzucker = blutzuckerwertEingabe.getText();
+            String bemerkung = Angaben1.getText();
+
+            // Daten validieren
+            if (name.isEmpty() || vorname.isEmpty() || geburtstag.isEmpty() || blutzucker.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Bitte alle Felder ausfüllen!");
+                return;
+            }
+
+            // Verbindung zur SQLite-Datenbank
+            String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
+            Connection conn = DriverManager.getConnection(dbUrl);
+
+            // SQL zum Erstellen der Tabelle, falls sie noch nicht existiert
+            String createTableSQL = "CREATE TABLE IF NOT EXISTS patienten (" +
+                    "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "name TEXT NOT NULL, " +
+                    "vorname TEXT NOT NULL, " +
+                    "geburtstag TEXT NOT NULL, " +
+                    "datum TEXT NOT NULL, " +
+                    "uhrzeit TEXT NOT NULL, " +
+                    "blutzucker TEXT NOT NULL, " +
+                    "bemerkung TEXT);";
+
+            Statement stmt = conn.createStatement();
+            stmt.execute(createTableSQL);  // Tabelle erstellen, falls sie noch nicht existiert
+
+            // SQL zum Einfügen der Daten
+            String sql = "INSERT INTO patienten (name, vorname, geburtstag, datum, uhrzeit, blutzucker, bemerkung) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)";
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setString(1, name);
+            ps.setString(2, vorname);
+            ps.setString(3, geburtstag);
+            ps.setString(4, datum);
+            ps.setString(5, uhrzeit);
+            ps.setString(6, blutzucker);
+            ps.setString(7, bemerkung);
+
+            ps.executeUpdate();
+
+            JOptionPane.showMessageDialog(this, "Daten erfolgreich gespeichert!");
+            conn.close(); // Verbindung schließen
+
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Fehler beim Speichern: " + ex.getMessage());
+            ex.printStackTrace();  // Optional, um den Stacktrace für Debugging zu sehen
+        }
+    }
+
+
+    // Main-Methode
+    public static void main(String[] args) {
+        new FrameGuiPraktikum23();
+    }
+
+
+
+}
