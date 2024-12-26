@@ -34,10 +34,8 @@ public class FrameGuiPraktikum23 extends JFrame {
         setSize(600, 500);
         setTitle("Dokumentation der Blutzuckerwerte");
 
-        ImageIcon image = new ImageIcon("medical_logo.jpg");
+        ImageIcon image = new ImageIcon(getClass().getResource("medical_logo.jpg"));
         setIconImage(image.getImage());
-        getContentPane().setBackground(new Color(255, 255, 255));
-        setResizable(false);
         setLayout((LayoutManager)null);
 
         JLabel nameText = new JLabel("Name:");
@@ -86,9 +84,10 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.add(Angaben);
 
         auswerten = new JButton("Auswerten");
-        auswerten.setForeground(Color.black);
-        auswerten.setBackground(GRAY);
+        auswerten.setForeground(Color.white);
+        auswerten.setBackground(new Color(154, 154, 154));
         auswerten.setBounds(300, 400, 200, 30);
+        auswerten.setFocusable(false);
         add(this.auswerten);
         auswerten.addActionListener(new ActionListener() {
             @Override
@@ -104,7 +103,6 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         vornameEingabe = new JTextField();
         vornameEingabe.setBounds(300, 50, 200, 30);
-        //vornameEingabe.setBorder(null);
         this.add(vornameEingabe);
 
         geburtstagEingabe = new JTextField();
@@ -113,13 +111,11 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         zeitstempelDatum = new JTextField();
         zeitstempelDatum.setBounds(300, 130, 200, 30);
-        zeitstempelDatum.setBackground(white);
         zeitstempelDatum.setBorder(null);
         zeitstempelDatum.setEditable(false);
 
         zeitstempelUhrzeit = new JTextField();
         zeitstempelUhrzeit.setBounds(300, 170, 200, 30);
-        zeitstempelUhrzeit.setBackground(white);
         zeitstempelUhrzeit.setBorder(null);
         zeitstempelUhrzeit.setEditable(false);
 
@@ -138,9 +134,8 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.add(this.blutzuckerwertEingabe);
 
         blutzuckerwertEinheit = new JTextField("mmol/l");
-        blutzuckerwertEinheit.setBounds(450, 210, 50, 30);
+        blutzuckerwertEinheit.setBounds(460, 210, 40, 30);
         blutzuckerwertEinheit.setEditable(false);
-        blutzuckerwertEinheit.setBackground(white);
         blutzuckerwertEinheit.setBorder(null);
         this.add(this.blutzuckerwertEinheit);
 
@@ -191,8 +186,16 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         JRadioButton optionMMOL = new JRadioButton("mmol/l");
         JRadioButton optionMG = new JRadioButton("mg/dl");
+        optionMMOL.setFocusable(false);
+        optionMG.setFocusable(false);
 
-        optionMMOL.setSelected(true);
+        if(blutzuckerwertEinheit.getText().equals("mmol/l")){
+            optionMMOL.setSelected(true);
+        }
+
+        if(blutzuckerwertEinheit.getText().equals("mg/dl")){
+            optionMG.setSelected(true);
+        }
 
         // Event-Listener für die Radio-Buttons
         optionMMOL.addItemListener(new ItemListener() {
@@ -226,7 +229,9 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         // Bestätigungs-Button
         JButton bestaetigenButton = new JButton("Bestätigen");
-        bestaetigenButton.setBackground(GRAY);
+        bestaetigenButton.setForeground(white);
+        bestaetigenButton.setBackground(new Color(154, 154, 154));
+        bestaetigenButton.setFocusable(false);
         bestaetigenButton.addActionListener(e -> radioFrame.dispose());
 
         // Hinzufügen der Elemente zum JFrame
@@ -259,7 +264,7 @@ public class FrameGuiPraktikum23 extends JFrame {
             }
 
             // Verbindung zur SQLite-Datenbank
-            String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
+            String dbUrl = "jdbc:sqlite:C:\\Users\\UserKarim\\Documents\\BATIN\\WS2425\\GUI_WS2425\\gui_praktikum\\PatientenDB.db";
             Connection conn = DriverManager.getConnection(dbUrl);
 
             // SQL zum Erstellen der Tabelle, falls sie noch nicht existiert
