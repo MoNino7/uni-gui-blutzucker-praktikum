@@ -10,8 +10,10 @@ import java.awt.*;
 import java.awt.event.*;
 import java.io.FileOutputStream;
 import java.sql.*;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Locale;
 
 import static java.awt.Color.*;
 import static java.awt.SystemColor.text;
@@ -45,52 +47,52 @@ public class FrameGuiPraktikum23 extends JFrame {
         setLayout((LayoutManager) null);
 
         JLabel nameText = new JLabel("Name:");
-        nameText.setForeground(Color.black);
+        nameText.setForeground(black);
         nameText.setBounds(50, 10, 200, 30);
         this.add(nameText);
 
         JLabel vornameText = new JLabel("Vorname :");
-        vornameText.setForeground(Color.black);
+        vornameText.setForeground(black);
         vornameText.setBounds(50, 50, 200, 30);
         this.add(vornameText);
 
         JLabel geburtstagText = new JLabel("Geburtstag :");
-        geburtstagText.setForeground(Color.black);
+        geburtstagText.setForeground(black);
         geburtstagText.setBounds(50, 90, 200, 30);
         this.add(geburtstagText);
 
         JLabel zeitstempelDatumText = new JLabel("Datum :");
-        zeitstempelDatumText.setForeground(Color.black);
+        zeitstempelDatumText.setForeground(black);
         zeitstempelDatumText.setBounds(50, 130, 200, 30);
         this.add(zeitstempelDatumText);
 
         JLabel zeitstempelUhrzeitText = new JLabel("Uhrzeit :");
-        zeitstempelUhrzeitText.setForeground(Color.black);
+        zeitstempelUhrzeitText.setForeground(black);
         zeitstempelUhrzeitText.setBounds(50, 170, 200, 30);
         this.add(zeitstempelUhrzeitText);
 
         JLabel blutzuckerwertText = new JLabel("Blutzuckerwert :");
-        blutzuckerwertText.setForeground(Color.black);
+        blutzuckerwertText.setForeground(black);
         blutzuckerwertText.setBounds(50, 210, 200, 30);
         this.add(blutzuckerwertText);
 
         JLabel mahlzeitengroesseText = new JLabel("Mahlzeitengröße :");
-        mahlzeitengroesseText.setForeground(Color.black);
+        mahlzeitengroesseText.setForeground(black);
         mahlzeitengroesseText.setBounds(50, 250, 200, 30);
         this.add(mahlzeitengroesseText);
 
         JLabel medikationText = new JLabel("Medikation :");
-        medikationText.setForeground(Color.black);
+        medikationText.setForeground(black);
         medikationText.setBounds(50, 290, 200, 30);
         this.add(medikationText);
 
         JLabel Angaben = new JLabel("Bemerkungen :");
-        Angaben.setForeground(Color.black);
+        Angaben.setForeground(black);
         Angaben.setBounds(50, 330, 400, 30);
         this.add(Angaben);
 
         auswerten = new JButton("Auswerten");
-        auswerten.setForeground(Color.white);
+        auswerten.setForeground(white);
         auswerten.setBackground(new Color(154, 154, 154));
         auswerten.setBounds(300, 400, 200, 30);
         auswerten.setFocusable(false);
@@ -197,13 +199,13 @@ public class FrameGuiPraktikum23 extends JFrame {
             while (rs.next()) {
                 String datum = rs.getString("datum");
                 String uhrzeit = rs.getString("uhrzeit");
-                double blutzucker = rs.getDouble("blutzucker");
+                String blutzucker = rs.getString("blutzucker");
 
                 model.addRow(new Object[]{datum, uhrzeit, blutzucker});
             }
 
-            JTable table = new JTable(model);
-            JOptionPane.showMessageDialog(null, new JScrollPane(table), "Tabellarische Übersicht", JOptionPane.INFORMATION_MESSAGE);
+            //JTable table = new JTable(model);
+           // JOptionPane.showMessageDialog(null, new JScrollPane(table), "Tabellarische Übersicht", JOptionPane.INFORMATION_MESSAGE);
 
             // PDF-Erstellung mit farbigen Zellen
             String pdfPath = "/home/mo/Uni/3Semester/gui_praktikum/BlutzuckerWert.pdf"; // Absoluter Pfad
@@ -222,15 +224,57 @@ public class FrameGuiPraktikum23 extends JFrame {
             for (int i = 0; i < model.getRowCount(); i++) {
                 String datum = model.getValueAt(i, 0).toString();
                 String uhrzeit = model.getValueAt(i, 1).toString();
-                double blutzucker = Double.parseDouble(model.getValueAt(i, 2).toString());
+                String blutzucker = model.getValueAt(i, 2).toString();
 
-                BaseColor cellColor;
-                if (blutzucker < 3.9 || blutzucker < 70) {
-                    cellColor = BaseColor.RED; // Hypoglykämie
-                } else if ((blutzucker >= 90 && blutzucker <= 125) || (blutzucker >= 5 && blutzucker <= 6.9)) {
-                    cellColor = BaseColor.GREEN; // Normal
-                } else {
-                    cellColor = BaseColor.YELLOW; // Hyperglykämie
+                // Fehlerbehandlung für das Parsen von Blutzuckerwerten
+                Double BZ = null;
+                try {
+                    BZ = Double.parseDouble(blutzucker);
+                } catch (NumberFormatException e) {
+                    JOptionPane.showMessageDialog(null, "Fehler beim Parsen des Blutzuckerwertes: " + blutzucker, "Fehler", JOptionPane.ERROR_MESSAGE);
+                    continue; // Überspringe diese Zeile bei Fehlern
+                }
+
+                
+                String blutzuckerwertEinheitAkt= blutzuckerwertEinheit.getText();
+                BaseColor cellColor = null;
+                switch (blutzuckerwertEinheitAkt) {
+                    case "mmol/l": {
+                        // Hypoglykämie: Unterzuckerung (unter 3.9 mmol/l)
+                        if (BZ < 3.9) {
+                            cellColor = BaseColor.RED; // Rot für Hypoglykämie
+                        }
+                        // Normalbereich: Normaler Blutzucker (zwischen 5 und 6.9 mmol/l)
+                        else if (BZ >= 5 && BZ <= 6.9) {
+                            cellColor = BaseColor.GREEN; // Grün für Normalbereich
+                        }
+                        // Hyperglykämie: Überzuckerung (über 8.8 mmol/l)
+                        else if (BZ > 8.8) {
+                            cellColor = BaseColor.YELLOW; // Gelb für Hyperglykämie
+                        }
+                        break;
+                    }
+
+                    case "mg/dl": {
+                        // Hypoglykämie: Unterzuckerung (unter 70 mg/dl)
+                        if (BZ < 70) {
+                            cellColor = BaseColor.RED; // Rot für Hypoglykämie
+                        }
+                        // Normalbereich: Normaler Blutzucker (zwischen 90 und 125 mg/dl)
+                        else if (BZ >= 90 && BZ <= 125) {
+                            cellColor = BaseColor.GREEN; // Grün für Normalbereich
+                        }
+                        // Hyperglykämie: Überzuckerung (über 160 mg/dl)
+                        else if (BZ > 160) {
+                            cellColor = BaseColor.YELLOW; // Gelb für Hyperglykämie
+                        }
+                        break;
+                    }
+
+                    default:
+                        // Standardfall: Keine gültige Einheit
+                        cellColor = BaseColor.GRAY; // Grau, falls keine gültige Einheit angegeben wurde
+                        break;
                 }
 
                 pdfTable.addCell(createStandardCell(datum));
@@ -241,7 +285,7 @@ public class FrameGuiPraktikum23 extends JFrame {
             document.add(pdfTable);
             document.close();
 
-            JOptionPane.showMessageDialog(null, "PDF wurde erfolgreich ahtualisiert: " + pdfPath, "Erfolg", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(null, "PDF wurde erfolgreich aktualisiert: " + pdfPath, "Erfolg", JOptionPane.INFORMATION_MESSAGE);
 
             conn.close();
         } catch (Exception ex) {
@@ -249,7 +293,6 @@ public class FrameGuiPraktikum23 extends JFrame {
             ex.printStackTrace();
         }
     }
-
 
 
 
