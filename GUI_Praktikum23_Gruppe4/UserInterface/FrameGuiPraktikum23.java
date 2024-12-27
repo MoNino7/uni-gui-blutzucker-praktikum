@@ -1,14 +1,20 @@
+import com.itextpdf.text.*;
+import com.itextpdf.text.Font;
+import com.itextpdf.text.pdf.PdfPCell;
+import com.itextpdf.text.pdf.PdfPTable;
+import com.itextpdf.text.pdf.PdfWriter;
+
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.Statement;
+import java.io.FileOutputStream;
+import java.sql.*;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import static java.awt.Color.*;
+import static java.awt.SystemColor.text;
 
 public class FrameGuiPraktikum23 extends JFrame {
 
@@ -34,11 +40,9 @@ public class FrameGuiPraktikum23 extends JFrame {
         setSize(600, 500);
         setTitle("Dokumentation der Blutzuckerwerte");
 
-        ImageIcon image = new ImageIcon("medical_logo.jpg");
+        ImageIcon image = new ImageIcon(getClass().getResource("medical_logo.jpg"));
         setIconImage(image.getImage());
-        getContentPane().setBackground(new Color(255, 255, 255));
-        setResizable(false);
-        setLayout((LayoutManager)null);
+        setLayout((LayoutManager) null);
 
         JLabel nameText = new JLabel("Name:");
         nameText.setForeground(Color.black);
@@ -86,14 +90,16 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.add(Angaben);
 
         auswerten = new JButton("Auswerten");
-        auswerten.setForeground(Color.black);
-        auswerten.setBackground(GRAY);
+        auswerten.setForeground(Color.white);
+        auswerten.setBackground(new Color(154, 154, 154));
         auswerten.setBounds(300, 400, 200, 30);
+        auswerten.setFocusable(false);
         add(this.auswerten);
         auswerten.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 speichereDaten();
+                PdfErstellen();
             }
         });
 
@@ -104,7 +110,6 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         vornameEingabe = new JTextField();
         vornameEingabe.setBounds(300, 50, 200, 30);
-        //vornameEingabe.setBorder(null);
         this.add(vornameEingabe);
 
         geburtstagEingabe = new JTextField();
@@ -113,13 +118,11 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         zeitstempelDatum = new JTextField();
         zeitstempelDatum.setBounds(300, 130, 200, 30);
-        zeitstempelDatum.setBackground(white);
         zeitstempelDatum.setBorder(null);
         zeitstempelDatum.setEditable(false);
 
         zeitstempelUhrzeit = new JTextField();
         zeitstempelUhrzeit.setBounds(300, 170, 200, 30);
-        zeitstempelUhrzeit.setBackground(white);
         zeitstempelUhrzeit.setBorder(null);
         zeitstempelUhrzeit.setEditable(false);
 
@@ -138,9 +141,8 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.add(this.blutzuckerwertEingabe);
 
         blutzuckerwertEinheit = new JTextField("mmol/l");
-        blutzuckerwertEinheit.setBounds(450, 210, 50, 30);
+        blutzuckerwertEinheit.setBounds(460, 210, 40, 30);
         blutzuckerwertEinheit.setEditable(false);
-        blutzuckerwertEinheit.setBackground(white);
         blutzuckerwertEinheit.setBorder(null);
         this.add(this.blutzuckerwertEinheit);
 
@@ -179,6 +181,77 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.setVisible(true);
     }
 
+    private void PdfErstellen() {
+        try {
+            // Verbindung zur SQLite-Datenbank herstellen
+            String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
+            Connection conn = DriverManager.getConnection(dbUrl);
+
+            String sql = "SELECT datum, uhrzeit, blutzucker FROM patienten WHERE datum >= date('now', '-31 days') ORDER BY datum, uhrzeit";
+            Statement stmt = conn.createStatement();
+            ResultSet rs = stmt.executeQuery(sql);
+
+            // JTable-Model initialisieren
+            DefaultTableModel model = new DefaultTableModel(new String[]{"Datum", "Uhrzeit", "Blutzucker"}, 0);
+
+            while (rs.next()) {
+                String datum = rs.getString("datum");
+                String uhrzeit = rs.getString("uhrzeit");
+                double blutzucker = rs.getDouble("blutzucker");
+
+                model.addRow(new Object[]{datum, uhrzeit, blutzucker});
+            }
+
+            JTable table = new JTable(model);
+            JOptionPane.showMessageDialog(null, new JScrollPane(table), "Tabellarische Übersicht", JOptionPane.INFORMATION_MESSAGE);
+
+            // PDF-Erstellung mit farbigen Zellen
+            String pdfPath = "/home/mo/Uni/3Semester/gui_praktikum/BlutzuckerWert.pdf"; // Absoluter Pfad
+            System.out.println("Speichere PDF unter: " + pdfPath); // Debugging-Ausgabe
+
+            Document document = new Document();
+            PdfWriter.getInstance(document, new FileOutputStream(pdfPath));
+            document.open();
+
+            PdfPTable pdfTable = new PdfPTable(3);
+            pdfTable.setWidthPercentage(100);
+            pdfTable.addCell(createHeaderCell("Datum"));
+            pdfTable.addCell(createHeaderCell("Uhrzeit"));
+            pdfTable.addCell(createHeaderCell("Blutzuckerwert"));
+
+            for (int i = 0; i < model.getRowCount(); i++) {
+                String datum = model.getValueAt(i, 0).toString();
+                String uhrzeit = model.getValueAt(i, 1).toString();
+                double blutzucker = Double.parseDouble(model.getValueAt(i, 2).toString());
+
+                BaseColor cellColor;
+                if (blutzucker < 3.9 || blutzucker < 70) {
+                    cellColor = BaseColor.RED; // Hypoglykämie
+                } else if ((blutzucker >= 90 && blutzucker <= 125) || (blutzucker >= 5 && blutzucker <= 6.9)) {
+                    cellColor = BaseColor.GREEN; // Normal
+                } else {
+                    cellColor = BaseColor.YELLOW; // Hyperglykämie
+                }
+
+                pdfTable.addCell(createStandardCell(datum));
+                pdfTable.addCell(createStandardCell(uhrzeit));
+                pdfTable.addCell(createColoredCell(String.valueOf(blutzucker), cellColor));
+            }
+
+            document.add(pdfTable);
+            document.close();
+
+            JOptionPane.showMessageDialog(null, "PDF wurde erfolgreich ahtualisiert: " + pdfPath, "Erfolg", JOptionPane.INFORMATION_MESSAGE);
+
+            conn.close();
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(null, "Fehler beim Exportieren: " + ex.getMessage(), "Fehler", JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
+        }
+    }
+
+
+
 
     public void masseinheitRadioButtonWindow() {
         JFrame radioFrame = new JFrame("RadioButton Auswahl");
@@ -191,8 +264,16 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         JRadioButton optionMMOL = new JRadioButton("mmol/l");
         JRadioButton optionMG = new JRadioButton("mg/dl");
+        optionMMOL.setFocusable(false);
+        optionMG.setFocusable(false);
 
-        optionMMOL.setSelected(true);
+        if(blutzuckerwertEinheit.getText().equals("mmol/l")){
+            optionMMOL.setSelected(true);
+        }
+
+        if(blutzuckerwertEinheit.getText().equals("mg/dl")){
+            optionMG.setSelected(true);
+        }
 
         // Event-Listener für die Radio-Buttons
         optionMMOL.addItemListener(new ItemListener() {
@@ -226,7 +307,9 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         // Bestätigungs-Button
         JButton bestaetigenButton = new JButton("Bestätigen");
-        bestaetigenButton.setBackground(GRAY);
+        bestaetigenButton.setForeground(white);
+        bestaetigenButton.setBackground(new Color(154, 154, 154));
+        bestaetigenButton.setFocusable(false);
         bestaetigenButton.addActionListener(e -> radioFrame.dispose());
 
         // Hinzufügen der Elemente zum JFrame
@@ -297,6 +380,38 @@ public class FrameGuiPraktikum23 extends JFrame {
             JOptionPane.showMessageDialog(this, "Fehler beim Speichern: " + ex.getMessage());
             ex.printStackTrace();  // Optional, um den Stacktrace für Debugging zu sehen
         }
+
+
+
+    }
+
+    // Methode zur Erstellung von Kopfzellen
+    private PdfPCell createHeaderCell(String text) {
+        Font font = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, BaseColor.BLACK);
+        PdfPCell cell = new PdfPCell(new Phrase(text, font));
+        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        cell.setBackgroundColor(BaseColor.LIGHT_GRAY);
+        cell.setPadding(5);
+        return cell;
+    }
+
+    // Methode zur Erstellung von Standardzellen
+
+    private PdfPCell createStandardCell(String text) {
+        Font font = FontFactory.getFont(FontFactory.HELVETICA, 12, BaseColor.BLACK);
+        PdfPCell cell = new PdfPCell(new Phrase(text, font));
+        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        cell.setPadding(5);
+        return cell;
+    }
+    // Methode zur Erstellung von farbigen Zellen
+    private PdfPCell createColoredCell(String text, BaseColor color) {
+        Font font = FontFactory.getFont(FontFactory.HELVETICA, 12, BaseColor.BLACK);
+        PdfPCell cell = new PdfPCell(new Phrase(text, font));
+        cell.setBackgroundColor(color); // Hintergrundfarbe der Zelle
+        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
+        cell.setPadding(5);
+        return cell;
     }
 
 
