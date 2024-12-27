@@ -27,7 +27,6 @@ public class FrameGuiPraktikum23 extends JFrame {
     private final JTextField mahlzeitengroesseEingabe;
     private final JTextField medikationEingabe;
     private final JTextField Angaben1;
-    public Patient patient;
     private final JTextField nameEingabe;
     private final JTextField vornameEingabe;
 
@@ -100,8 +99,11 @@ public class FrameGuiPraktikum23 extends JFrame {
         auswerten.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                speichereDaten();
-                PdfErstellen();
+               if( speichereDaten()==0) {
+                   if(PdfErstellen()==0){
+                       clearFelder();
+                   }
+               }
             }
         });
 
@@ -183,15 +185,55 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.setVisible(true);
     }
 
-    private void PdfErstellen() {
+    private void clearFelder() {
+        nameEingabe.setText("");
+        vornameEingabe.setText("");
+        geburtstagEingabe.setText("");
+        blutzuckerwertEingabe.setText("");
+        mahlzeitengroesseEingabe.setText("");
+        medikationEingabe.setText("");
+        Angaben1.setText("");
+    }
+
+
+    private int PdfErstellen() {
         try {
             // Verbindung zur SQLite-Datenbank herstellen
             String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
             Connection conn = DriverManager.getConnection(dbUrl);
 
-            String sql = "SELECT datum, uhrzeit, blutzucker FROM patienten WHERE datum >= date('now', '-31 days') ORDER BY datum, uhrzeit";
-            Statement stmt = conn.createStatement();
-            ResultSet rs = stmt.executeQuery(sql);
+            // Eingabewerte holen
+            String name = nameEingabe.getText().trim();
+            String vorname = vornameEingabe.getText().trim();
+
+            // Daten validieren
+            if (name.isEmpty() || vorname.isEmpty()) {
+                JOptionPane.showMessageDialog(null, "Bitte Name und Vorname eingeben, um die PDF zu erstellen.");
+                return -1;
+            }
+
+            // SQL-Abfrage für den Geburtstag des Patienten
+            String patientSql = "SELECT geburtstag FROM patienten WHERE name = ? AND vorname = ?";
+            PreparedStatement patientStmt = conn.prepareStatement(patientSql);
+            patientStmt.setString(1, name);
+            patientStmt.setString(2, vorname);
+            ResultSet patientRs = patientStmt.executeQuery();
+
+            if (!patientRs.next()) {
+                JOptionPane.showMessageDialog(null, "Patient nicht gefunden: " + name + " " + vorname);
+                conn.close();
+                return -1;
+            }
+
+            String geburtstag = patientRs.getString("geburtstag");
+
+            // SQL-Abfrage für die Blutzuckerwerte
+            String sql = "SELECT datum, uhrzeit, blutzucker FROM patienten " +
+                    "WHERE name = ? AND vorname = ? AND datum >= date('now', '-31 days') ORDER BY datum, uhrzeit";
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, name);
+            stmt.setString(2, vorname);
+            ResultSet rs = stmt.executeQuery();
 
             // JTable-Model initialisieren
             DefaultTableModel model = new DefaultTableModel(new String[]{"Datum", "Uhrzeit", "Blutzucker"}, 0);
@@ -204,16 +246,25 @@ public class FrameGuiPraktikum23 extends JFrame {
                 model.addRow(new Object[]{datum, uhrzeit, blutzucker});
             }
 
-            //JTable table = new JTable(model);
-           // JOptionPane.showMessageDialog(null, new JScrollPane(table), "Tabellarische Übersicht", JOptionPane.INFORMATION_MESSAGE);
+            // Prüfen, ob Daten für diesen Patienten vorhanden sind
+            if (model.getRowCount() == 0) {
+                JOptionPane.showMessageDialog(null, "Keine Einträge für den Patienten " + name + " " + vorname + " gefunden.");
+                conn.close();
+                return -1;
+            }
 
-            // PDF-Erstellung mit farbigen Zellen
-            String pdfPath = "/home/mo/Uni/3Semester/gui_praktikum/BlutzuckerWert.pdf"; // Absoluter Pfad
-            System.out.println("Speichere PDF unter: " + pdfPath); // Debugging-Ausgabe
-
+            // PDF-Erstellung
+            String pdfPath = "/home/mo/Uni/3Semester/gui_praktikum/BlutzuckerWert_" + name + "_" + vorname + ".pdf";
             Document document = new Document();
             PdfWriter.getInstance(document, new FileOutputStream(pdfPath));
             document.open();
+
+            // Patienteninformationen hinzufügen
+            Paragraph header = new Paragraph("Patienteninformationen\n\n", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16));
+            header.add(new Paragraph("Name: " + name, FontFactory.getFont(FontFactory.HELVETICA, 12)));
+            header.add(new Paragraph("Vorname: " + vorname, FontFactory.getFont(FontFactory.HELVETICA, 12)));
+            header.add(new Paragraph("Geburtstag: " + geburtstag + "\n\n", FontFactory.getFont(FontFactory.HELVETICA, 12)));
+            document.add(header);
 
             PdfPTable pdfTable = new PdfPTable(3);
             pdfTable.setWidthPercentage(100);
@@ -226,54 +277,30 @@ public class FrameGuiPraktikum23 extends JFrame {
                 String uhrzeit = model.getValueAt(i, 1).toString();
                 String blutzucker = model.getValueAt(i, 2).toString();
 
-                // Fehlerbehandlung für das Parsen von Blutzuckerwerten
+                // Blutzuckerwert analysieren und Zellenfarbe bestimmen
                 Double BZ = null;
                 try {
                     BZ = Double.parseDouble(blutzucker);
                 } catch (NumberFormatException e) {
                     JOptionPane.showMessageDialog(null, "Fehler beim Parsen des Blutzuckerwertes: " + blutzucker, "Fehler", JOptionPane.ERROR_MESSAGE);
-                    continue; // Überspringe diese Zeile bei Fehlern
+                    continue;
                 }
 
-                
-                String blutzuckerwertEinheitAkt= blutzuckerwertEinheit.getText();
+                String blutzuckerwertEinheitAkt = blutzuckerwertEinheit.getText();
                 BaseColor cellColor = null;
                 switch (blutzuckerwertEinheitAkt) {
-                    case "mmol/l": {
-                        // Hypoglykämie: Unterzuckerung (unter 3.9 mmol/l)
-                        if (BZ < 3.9) {
-                            cellColor = BaseColor.RED; // Rot für Hypoglykämie
-                        }
-                        // Normalbereich: Normaler Blutzucker (zwischen 5 und 6.9 mmol/l)
-                        else if (BZ >= 5 && BZ <= 6.9) {
-                            cellColor = BaseColor.GREEN; // Grün für Normalbereich
-                        }
-                        // Hyperglykämie: Überzuckerung (über 8.8 mmol/l)
-                        else if (BZ > 8.8) {
-                            cellColor = BaseColor.YELLOW; // Gelb für Hyperglykämie
-                        }
+                    case "mmol/l":
+                        if (BZ < 3.9) cellColor = BaseColor.RED;
+                        else if (BZ >= 5 && BZ <= 6.9) cellColor = BaseColor.GREEN;
+                        else if (BZ > 8.8) cellColor = BaseColor.YELLOW;
                         break;
-                    }
-
-                    case "mg/dl": {
-                        // Hypoglykämie: Unterzuckerung (unter 70 mg/dl)
-                        if (BZ < 70) {
-                            cellColor = BaseColor.RED; // Rot für Hypoglykämie
-                        }
-                        // Normalbereich: Normaler Blutzucker (zwischen 90 und 125 mg/dl)
-                        else if (BZ >= 90 && BZ <= 125) {
-                            cellColor = BaseColor.GREEN; // Grün für Normalbereich
-                        }
-                        // Hyperglykämie: Überzuckerung (über 160 mg/dl)
-                        else if (BZ > 160) {
-                            cellColor = BaseColor.YELLOW; // Gelb für Hyperglykämie
-                        }
+                    case "mg/dl":
+                        if (BZ < 70) cellColor = BaseColor.RED;
+                        else if (BZ >= 90 && BZ <= 125) cellColor = BaseColor.GREEN;
+                        else if (BZ > 160) cellColor = BaseColor.YELLOW;
                         break;
-                    }
-
                     default:
-                        // Standardfall: Keine gültige Einheit
-                        cellColor = BaseColor.GRAY; // Grau, falls keine gültige Einheit angegeben wurde
+                        cellColor = BaseColor.GRAY;
                         break;
                 }
 
@@ -285,14 +312,16 @@ public class FrameGuiPraktikum23 extends JFrame {
             document.add(pdfTable);
             document.close();
 
-            JOptionPane.showMessageDialog(null, "PDF wurde erfolgreich aktualisiert: " + pdfPath, "Erfolg", JOptionPane.INFORMATION_MESSAGE);
-
+            JOptionPane.showMessageDialog(null, "PDF wurde erfolgreich erstellt: " + pdfPath, "Erfolg", JOptionPane.INFORMATION_MESSAGE);
             conn.close();
+            return 0;
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(null, "Fehler beim Exportieren: " + ex.getMessage(), "Fehler", JOptionPane.ERROR_MESSAGE);
             ex.printStackTrace();
+            return -1;
         }
     }
+
 
 
 
@@ -364,7 +393,7 @@ public class FrameGuiPraktikum23 extends JFrame {
     }
 
 
-    private void speichereDaten() {
+    private int speichereDaten() {
         try {
             // Lade den SQLite JDBC-Treiber
             Class.forName("org.sqlite.JDBC");
@@ -381,7 +410,7 @@ public class FrameGuiPraktikum23 extends JFrame {
             // Daten validieren
             if (name.isEmpty() || vorname.isEmpty() || geburtstag.isEmpty() || blutzucker.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Bitte alle Felder ausfüllen!");
-                return;
+                return -1;
             }
 
             // Verbindung zur SQLite-Datenbank
@@ -418,14 +447,13 @@ public class FrameGuiPraktikum23 extends JFrame {
 
             JOptionPane.showMessageDialog(this, "Daten erfolgreich gespeichert!");
             conn.close(); // Verbindung schließen
+            return 0;
 
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Fehler beim Speichern: " + ex.getMessage());
             ex.printStackTrace();  // Optional, um den Stacktrace für Debugging zu sehen
+            return -1;
         }
-
-
-
     }
 
     // Methode zur Erstellung von Kopfzellen
