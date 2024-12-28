@@ -31,12 +31,16 @@ public class FrameGuiPraktikum23 extends JFrame {
     private final JTextField nameEingabe;
     private final JTextField vornameEingabe;
 
-
-    JRadioButton optionMMOL = new JRadioButton("mmol/l");
-    JRadioButton optionMG = new JRadioButton("mg/dl");
-
     private JTextField blutzuckerwertEingabe;
     private JTextField blutzuckerwertEinheit;
+
+
+    private JRadioButton optionMMOL = new JRadioButton("mmol/l");
+    private JRadioButton optionMG = new JRadioButton("mg/dl");
+    private JRadioButton alkNein = new JRadioButton("Nein");
+    private JRadioButton alkJa = new JRadioButton( "Ja");
+
+
     private JButton auswerten;
 
 
@@ -177,6 +181,16 @@ public class FrameGuiPraktikum23 extends JFrame {
         medikationEingabe = new JTextField();
         medikationEingabe.setBounds(300, 290, 200, 30);
         this.add(medikationEingabe);
+
+        ButtonGroup alkGroup = new ButtonGroup();
+        alkGroup.add(alkJa);
+        alkGroup.add(alkNein);
+
+        alkJa.setBounds(300, 410, 50,30);
+        alkNein.setBounds(350,410,60,30);
+        this.add(alkJa);
+        this.add(alkNein);
+
 
         JRadioButton radioButton1 = new JRadioButton("Option 1");
         JRadioButton radioButton2 = new JRadioButton("Option 2");
