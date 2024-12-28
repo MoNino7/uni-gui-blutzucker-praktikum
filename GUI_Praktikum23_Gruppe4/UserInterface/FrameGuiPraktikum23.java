@@ -37,9 +37,12 @@ public class FrameGuiPraktikum23 extends JFrame {
 
     private JRadioButton optionMMOL = new JRadioButton("mmol/l");
     private JRadioButton optionMG = new JRadioButton("mg/dl");
-    private JRadioButton alkNein = new JRadioButton("Nein");
-    private JRadioButton alkJa = new JRadioButton( "Ja");
-
+    private JRadioButton alkNie = new JRadioButton("nie");
+    private JRadioButton alkSelten = new JRadioButton( "selten");
+    private JRadioButton alkOft = new JRadioButton("oft");
+    private JRadioButton aktivGering = new JRadioButton("gering");
+    private JRadioButton aktivModerat = new JRadioButton("moderat");
+    private JRadioButton aktivIntensiv = new JRadioButton("intensiv");
 
     private JButton auswerten;
 
@@ -47,7 +50,7 @@ public class FrameGuiPraktikum23 extends JFrame {
     FrameGuiPraktikum23() {
 
         setDefaultCloseOperation(3);
-        setSize(600, 700);
+        setSize(600, 600);
         setTitle("Dokumentation der Blutzuckerwerte");
 
         ImageIcon image = new ImageIcon(getClass().getResource("medical_logo.jpg"));
@@ -182,34 +185,35 @@ public class FrameGuiPraktikum23 extends JFrame {
         medikationEingabe.setBounds(300, 290, 200, 30);
         this.add(medikationEingabe);
 
+        alkNie.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        alkSelten.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        alkOft.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        alkNie.setBounds(300, 410, 60,30);
+        alkSelten.setBounds(360,410,70,30);
+        alkOft.setBounds(430, 410, 70, 30);
         ButtonGroup alkGroup = new ButtonGroup();
-        alkGroup.add(alkJa);
-        alkGroup.add(alkNein);
+        alkGroup.add(alkNie);
+        alkGroup.add(alkSelten);
+        alkGroup.add(alkOft);
+        this.add(alkNie);
+        this.add(alkSelten);
+        this.add(alkOft);
 
-        alkJa.setBounds(300, 410, 50,30);
-        alkNein.setBounds(350,410,60,30);
-        this.add(alkJa);
-        this.add(alkNein);
-
-
-        JRadioButton radioButton1 = new JRadioButton("gering");
-        JRadioButton radioButton2 = new JRadioButton("moderat");
-        JRadioButton radioButton3 = new JRadioButton("intensiv");
-
-        radioButton1.setBounds(300, 337, 100, 20); // x=50, y=30, Breite=100, Höhe=20
-        radioButton2.setBounds(400, 337, 100, 20); // x=50, y=60
-        radioButton3.setBounds(500, 337, 100, 20); // x=50, y=90
-
+        aktivGering.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        aktivModerat.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        aktivIntensiv.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        aktivGering.setBounds(300, 330, 60, 30); // x=50, y=30, Breite=100, Höhe=20
+        aktivModerat.setBounds(360, 330, 70, 30); // x=50, y=60
+        aktivIntensiv.setBounds(430, 330, 70, 30); // x=50, y=90
         // Gruppiere die Radio Buttons, damit nur einer ausgewählt werden kann
         ButtonGroup group = new ButtonGroup();
-        group.add(radioButton1);
-        group.add(radioButton2);
-        group.add(radioButton3);
-
+        group.add(aktivGering);
+        group.add(aktivModerat);
+        group.add(aktivIntensiv);
         // Füge die Radio Buttons dem JFrame hinzu
-        this.add(radioButton1);
-        this.add(radioButton2);
-        this.add(radioButton3);
+        this.add(aktivGering);
+        this.add(aktivModerat);
+        this.add(aktivIntensiv);
 
 
         Angaben1 = new JTextField();
