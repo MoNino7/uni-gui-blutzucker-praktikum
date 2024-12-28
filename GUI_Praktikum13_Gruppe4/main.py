@@ -28,6 +28,15 @@ def luhn_test_dialog():
     dialog.geometry("400x300")
     dialog.title("Luhn-Formel-Test")
 
+    # Fenster zentrieren
+    dialog_width = 400
+    dialog_height = 300
+    screen_width = dialog.winfo_screenwidth()
+    screen_height = dialog.winfo_screenheight()
+    x_position = (screen_width // 2) - (dialog_width // 2)
+    y_position = (screen_height // 2) - (dialog_height // 2)
+    dialog.geometry(f"{dialog_width}x{dialog_height}+{x_position}+{y_position}")
+
     # Label for instructions
     label = tk.Label(dialog, text="Bitte geben Sie eine Zahl ein:")
     label.pack(pady=10)
@@ -88,6 +97,18 @@ def close_program():
 root = tk.Tk()
 root.geometry("500x350")
 root.title("Luhn-Formel GUI")
+
+
+# Bildschirmgröße ermitteln, um das Fenster zu zentrieren
+window_width = 500
+window_height = 350
+screen_width = root.winfo_screenwidth()
+screen_height = root.winfo_screenheight()
+x_position = (screen_width // 2) - (window_width // 2)
+y_position = (screen_height // 2) - (window_height // 2)
+
+# Fenstergröße und Position setzen
+root.geometry(f"{window_width}x{window_height}+{x_position}+{y_position}")
 
 # Create the menu bar
 menu_bar = tk.Menu(root)

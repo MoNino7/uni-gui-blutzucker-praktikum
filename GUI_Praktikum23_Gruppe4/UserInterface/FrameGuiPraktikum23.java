@@ -8,15 +8,16 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.sql.*;
-import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.Locale;
+import java.util.Properties;
 
 import static java.awt.Color.*;
-import static java.awt.SystemColor.text;
 
 public class FrameGuiPraktikum23 extends JFrame {
 
@@ -29,6 +30,10 @@ public class FrameGuiPraktikum23 extends JFrame {
     private final JTextField Angaben1;
     private final JTextField nameEingabe;
     private final JTextField vornameEingabe;
+
+
+    JRadioButton optionMMOL = new JRadioButton("mmol/l");
+    JRadioButton optionMG = new JRadioButton("mg/dl");
 
     private JTextField blutzuckerwertEingabe;
     private JTextField blutzuckerwertEinheit;
@@ -173,6 +178,7 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.setJMenuBar(menuBar);
 
         beenden.addActionListener((e) -> {
+            speicherEinheit();
             System.exit(0);
         });
 
@@ -181,9 +187,93 @@ public class FrameGuiPraktikum23 extends JFrame {
                 FrameGuiPraktikum23.this.masseinheitRadioButtonWindow();
             }
         });
+
+        ladeEinheit();
+
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                speicherEinheit();
+                System.exit(0);
+            }
+        });
+
         this.setLocationRelativeTo(null);
         this.setVisible(true);
     }
+
+
+
+    private void speicherEinheit() {
+        // Erstellen eines Properties-Objekts
+        Properties properties = new Properties();
+        String einheit = blutzuckerwertEinheit.getText();
+
+        // Validierung der Einheit
+        if (einheit == null || einheit.isEmpty() || (!einheit.equals("mmol/l") && !einheit.equals("mg/dl"))) {
+            System.err.println("Ungültige Einheit. Speichern abgebrochen.");
+            return;
+        }
+
+        properties.setProperty("blutzuckerEinheit", einheit);
+
+        // Speichern der Einheit in der Datei
+        try (FileOutputStream fos = new FileOutputStream("einheit.properties")) {
+            properties.store(fos, "Blutzucker Einheiten");
+            System.out.println("Einheit erfolgreich gespeichert: " + einheit);
+        } catch (IOException e) {
+            System.err.println("Fehler beim Speichern der Einheit: " + e.getMessage());
+        }
+    }
+
+    public void ladeEinheit() {
+        // Erstellen eines Properties-Objekts
+        Properties properties = new Properties();
+        String standardEinheit = "mmol/l";
+
+        try (FileInputStream fis = new FileInputStream("einheit.properties")) {
+            properties.load(fis);
+
+            // Die gespeicherte Einheit abrufen
+            String gespeicherteEinheit = properties.getProperty("blutzuckerEinheit", standardEinheit).trim();
+
+            // Validierung der geladenen Einheit
+            if (!gespeicherteEinheit.equals("mmol/l") && !gespeicherteEinheit.equals("mg/dl")) {
+                System.err.println("Ungültige gespeicherte Einheit. Standardwert wird gesetzt.");
+                gespeicherteEinheit = standardEinheit;
+            }
+
+            // Die Textfeld-Einheit und den RadioButton setzen
+            blutzuckerwertEinheit.setText(gespeicherteEinheit);
+            if (gespeicherteEinheit.equals("mmol/l")) {
+                optionMMOL.setSelected(true);
+            } else {
+                optionMG.setSelected(true);
+            }
+
+            System.out.println("Einheit erfolgreich geladen: " + gespeicherteEinheit);
+
+        } catch (FileNotFoundException e) {
+            System.err.println("Die Datei 'einheit.properties' wurde nicht gefunden. Sie wird neu erstellt mit Standardwert.");
+
+            // Standardwert setzen
+            blutzuckerwertEinheit.setText(standardEinheit);
+            optionMMOL.setSelected(true);
+
+            // Neue Datei erstellen und Standardwert speichern
+            properties.setProperty("blutzuckerEinheit", standardEinheit);
+            try (FileOutputStream fos = new FileOutputStream("einheit.properties")) {
+                properties.store(fos, "Blutzucker Einheiten");
+                System.out.println("Neue Datei 'einheit.properties' wurde erstellt mit Standardwert: " + standardEinheit);
+            } catch (IOException ioException) {
+                System.err.println("Fehler beim Erstellen der Datei: " + ioException.getMessage());
+            }
+
+        } catch (IOException e) {
+            System.err.println("Fehler beim Laden der Einheit: " + e.getMessage());
+        }
+    }
+
 
     private void clearFelder() {
         nameEingabe.setText("");
@@ -312,7 +402,6 @@ public class FrameGuiPraktikum23 extends JFrame {
             document.add(pdfTable);
             document.close();
 
-            JOptionPane.showMessageDialog(null, "PDF wurde erfolgreich erstellt: " + pdfPath, "Erfolg", JOptionPane.INFORMATION_MESSAGE);
             conn.close();
             return 0;
         } catch (Exception ex) {
@@ -321,8 +410,6 @@ public class FrameGuiPraktikum23 extends JFrame {
             return -1;
         }
     }
-
-
 
 
     public void masseinheitRadioButtonWindow() {
