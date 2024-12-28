@@ -23,8 +23,8 @@ public class FrameGuiPraktikum23 extends JFrame {
     private final JTextField mahlzeitengroesseEingabe;
     private final JTextField medikationEingabe;
     private final JTextField Angaben1;
-    private final JTextField nameEingabe;
-    private final JTextField vornameEingabe;
+    protected final JTextField nameEingabe;
+    protected final JTextField vornameEingabe;
 
     private JTextField blutzuckerwertEingabe;
     private JTextField blutzuckerwertEinheit;
@@ -43,7 +43,7 @@ public class FrameGuiPraktikum23 extends JFrame {
     private JRadioButton vorerkrankNein = new JRadioButton("Nein");
 
     private JButton auswerten;
-
+    PdfGenerator pdfGenerator;
 
     FrameGuiPraktikum23() {
 
@@ -125,13 +125,12 @@ public class FrameGuiPraktikum23 extends JFrame {
             @Override
             public void actionPerformed(ActionEvent e) {
                if( speichereDaten()==0) {
-
-                       clearFelder();
-
+                   pdfGenerator = new PdfGenerator(nameEingabe, vornameEingabe, blutzuckerwertEinheit);
+                   pdfGenerator.erstellePdf();
+                   clearFelder();
                }
             }
         });
-
 
         nameEingabe = new JTextField();
         nameEingabe.setBounds(300, 10, 200, 30);
@@ -547,14 +546,6 @@ public class FrameGuiPraktikum23 extends JFrame {
             return -1;
         }
     }
-
-
-
-    // Main-Methode
-    public static void main(String[] args) {
-        new FrameGuiPraktikum23();
-    }
-
 
 
 }

@@ -13,23 +13,22 @@ import java.sql.ResultSet;
 
 public class PdfGenerator {
 
-    private JTextField nameEingabe;
-    private JTextField vornameEingabe;
-    private JTextField blutzuckerwertEinheit;
+    private String name;
+    private String vorname;
+    private String blutzuckerEinheit;
 
+    // Konstruktor, der die Werte der JTextFields als Parameter übernimmt
     public PdfGenerator(JTextField nameEingabe, JTextField vornameEingabe, JTextField blutzuckerwertEinheit) {
-        this.nameEingabe = nameEingabe;
-        this.vornameEingabe = vornameEingabe;
-        this.blutzuckerwertEinheit = blutzuckerwertEinheit;
+        // Zuweisung der Textwerte aus den JTextFields
+        this.name = nameEingabe.getText().trim();
+        this.vorname = vornameEingabe.getText().trim();
+        this.blutzuckerEinheit = blutzuckerwertEinheit.getText();
     }
 
     public int erstellePdf() {
         try {
             String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
             Connection conn = DriverManager.getConnection(dbUrl);
-
-            String name = nameEingabe.getText().trim();
-            String vorname = vornameEingabe.getText().trim();
 
             if (name.isEmpty() || vorname.isEmpty()) {
                 JOptionPane.showMessageDialog(null, "Bitte Name und Vorname eingeben, um die PDF zu erstellen.");
@@ -91,7 +90,7 @@ public class PdfGenerator {
                 String blutzucker = model.getValueAt(i, 2).toString();
 
                 Double bzValue = parseBlutzuckerValue(blutzucker);
-                BaseColor cellColor = determineCellColor(bzValue, blutzuckerwertEinheit.getText());
+                BaseColor cellColor = determineCellColor(bzValue, blutzuckerEinheit);
 
                 pdfTable.addCell(createStandardCell(datum));
                 pdfTable.addCell(createStandardCell(uhrzeit));
