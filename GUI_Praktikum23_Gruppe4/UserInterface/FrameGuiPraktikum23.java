@@ -29,7 +29,7 @@ public class FrameGuiPraktikum23 extends JFrame {
     private JTextField blutzuckerwertEingabe;
     private JTextField blutzuckerwertEinheit;
     private JTextField vorerkrankungEingabe;
-
+    private JTextField getVorerkrankungEingabe;
 
     private JRadioButton optionMMOL = new JRadioButton("mmol/l");
     private JRadioButton optionMG = new JRadioButton("mg/dl");
@@ -436,7 +436,6 @@ public class FrameGuiPraktikum23 extends JFrame {
         radioFrame.setVisible(true);
     }
 
-
     private int speichereDaten() {
         try {
             // Lade den SQLite JDBC-Treiber
@@ -473,9 +472,20 @@ public class FrameGuiPraktikum23 extends JFrame {
                 koerperlicheAktivitaet = "intensiv";
             }
 
+            // Neue Radio-Button-Werte und Textfeld extrahieren
+            String vorerkrankung = "";
+            String vorerkrankungDetails = "";
+            if (vorerkrankJa.isSelected()) {
+                vorerkrankung = "ja";
+                vorerkrankungDetails = vorerkrankungEingabe.getText().trim(); // Nur, wenn "Ja" ausgewählt ist
+            } else if (vorerkrankNein.isSelected()) {
+                vorerkrankung = "nein";
+            }
+
             // Daten validieren
             if (name.isEmpty() || vorname.isEmpty() || geburtstag.isEmpty() || blutzucker.isEmpty() ||
-                    alkoholgenuss.isEmpty() || koerperlicheAktivitaet.isEmpty()) {
+                    alkoholgenuss.isEmpty() || koerperlicheAktivitaet.isEmpty() || vorerkrankung.isEmpty() ||
+                    (vorerkrankung.equals("ja") && vorerkrankungDetails.isEmpty())) {
                 JOptionPane.showMessageDialog(this, "Bitte alle Felder ausfüllen !");
                 return -1;
             }
@@ -498,6 +508,8 @@ public class FrameGuiPraktikum23 extends JFrame {
                     "medikation TEXT NOT NULL, " +
                     "alkoholgenuss TEXT NOT NULL, " +
                     "koerperliche_aktivitaet TEXT, " +
+                    "vorerkrankung TEXT NOT NULL, " +
+                    "vorerkrankung_details TEXT, " + // Neue Spalte für Details
                     "bemerkung TEXT);";
 
             Statement stmt = conn.createStatement();
@@ -505,8 +517,8 @@ public class FrameGuiPraktikum23 extends JFrame {
 
             // SQL zum Einfügen der Daten
             String sql = "INSERT INTO patienten (name, vorname, geburtstag, datum, uhrzeit, blutzucker, blutzucker_einheit, " +
-                    "mahlzeitengroesse, medikation, alkoholgenuss, koerperliche_aktivitaet, bemerkung) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    "mahlzeitengroesse, medikation, alkoholgenuss, koerperliche_aktivitaet, vorerkrankung, vorerkrankung_details, bemerkung) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, name);
             ps.setString(2, vorname);
@@ -519,7 +531,9 @@ public class FrameGuiPraktikum23 extends JFrame {
             ps.setString(9, medikation);
             ps.setString(10, alkoholgenuss);
             ps.setString(11, koerperlicheAktivitaet);
-            ps.setString(12, bemerkung);
+            ps.setString(12, vorerkrankung);
+            ps.setString(13, vorerkrankungDetails);
+            ps.setString(14, bemerkung);
 
             ps.executeUpdate();
 
@@ -533,6 +547,7 @@ public class FrameGuiPraktikum23 extends JFrame {
             return -1;
         }
     }
+
 
 
     // Main-Methode
