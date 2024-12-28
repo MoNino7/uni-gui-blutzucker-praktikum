@@ -1,11 +1,5 @@
-import com.itextpdf.text.*;
-import com.itextpdf.text.Font;
-import com.itextpdf.text.pdf.PdfPCell;
-import com.itextpdf.text.pdf.PdfPTable;
-import com.itextpdf.text.pdf.PdfWriter;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.FileInputStream;
@@ -15,6 +9,7 @@ import java.io.IOException;
 import java.sql.*;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+
 import java.util.Properties;
 
 import static java.awt.Color.*;
@@ -130,9 +125,9 @@ public class FrameGuiPraktikum23 extends JFrame {
             @Override
             public void actionPerformed(ActionEvent e) {
                if( speichereDaten()==0) {
-                   if(PdfErstellen()==0){
+
                        clearFelder();
-                   }
+
                }
             }
         });
@@ -374,132 +369,6 @@ public class FrameGuiPraktikum23 extends JFrame {
     }
 
 
-    private int PdfErstellen() {
-        try {
-            // Verbindung zur SQLite-Datenbank herstellen
-            String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
-            Connection conn = DriverManager.getConnection(dbUrl);
-
-            // Eingabewerte holen
-            String name = nameEingabe.getText().trim();
-            String vorname = vornameEingabe.getText().trim();
-
-            // Daten validieren
-            if (name.isEmpty() || vorname.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Bitte Name und Vorname eingeben, um die PDF zu erstellen.");
-                return -1;
-            }
-
-            // SQL-Abfrage für den Geburtstag des Patienten
-            String patientSql = "SELECT geburtstag FROM patienten WHERE name = ? AND vorname = ?";
-            PreparedStatement patientStmt = conn.prepareStatement(patientSql);
-            patientStmt.setString(1, name);
-            patientStmt.setString(2, vorname);
-            ResultSet patientRs = patientStmt.executeQuery();
-
-            if (!patientRs.next()) {
-                JOptionPane.showMessageDialog(null, "Patient nicht gefunden: " + name + " " + vorname);
-                conn.close();
-                return -1;
-            }
-
-            String geburtstag = patientRs.getString("geburtstag");
-
-            // SQL-Abfrage für die Blutzuckerwerte
-            String sql = "SELECT datum, uhrzeit, blutzucker FROM patienten " +
-                    "WHERE name = ? AND vorname = ? AND datum >= date('now', '-31 days') ORDER BY datum, uhrzeit";
-            PreparedStatement stmt = conn.prepareStatement(sql);
-            stmt.setString(1, name);
-            stmt.setString(2, vorname);
-            ResultSet rs = stmt.executeQuery();
-
-            // JTable-Model initialisieren
-            DefaultTableModel model = new DefaultTableModel(new String[]{"Datum", "Uhrzeit", "Blutzucker"}, 0);
-
-            while (rs.next()) {
-                String datum = rs.getString("datum");
-                String uhrzeit = rs.getString("uhrzeit");
-                String blutzucker = rs.getString("blutzucker");
-
-                model.addRow(new Object[]{datum, uhrzeit, blutzucker});
-            }
-
-            // Prüfen, ob Daten für diesen Patienten vorhanden sind
-            if (model.getRowCount() == 0) {
-                JOptionPane.showMessageDialog(null, "Keine Einträge für den Patienten " + name + " " + vorname + " gefunden.");
-                conn.close();
-                return -1;
-            }
-
-            // PDF-Erstellung
-            String pdfPath = "/home/mo/Uni/3Semester/gui_praktikum/BlutzuckerWert_" + name + "_" + vorname + ".pdf";
-            Document document = new Document();
-            PdfWriter.getInstance(document, new FileOutputStream(pdfPath));
-            document.open();
-
-            // Patienteninformationen hinzufügen
-            Paragraph header = new Paragraph("Patienteninformationen\n\n", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16));
-            header.add(new Paragraph("Name: " + name, FontFactory.getFont(FontFactory.HELVETICA, 12)));
-            header.add(new Paragraph("Vorname: " + vorname, FontFactory.getFont(FontFactory.HELVETICA, 12)));
-            header.add(new Paragraph("Geburtstag: " + geburtstag + "\n\n", FontFactory.getFont(FontFactory.HELVETICA, 12)));
-            document.add(header);
-
-            PdfPTable pdfTable = new PdfPTable(3);
-            pdfTable.setWidthPercentage(100);
-            pdfTable.addCell(createHeaderCell("Datum"));
-            pdfTable.addCell(createHeaderCell("Uhrzeit"));
-            pdfTable.addCell(createHeaderCell("Blutzuckerwert"));
-
-            for (int i = 0; i < model.getRowCount(); i++) {
-                String datum = model.getValueAt(i, 0).toString();
-                String uhrzeit = model.getValueAt(i, 1).toString();
-                String blutzucker = model.getValueAt(i, 2).toString();
-
-                // Blutzuckerwert analysieren und Zellenfarbe bestimmen
-                Double BZ = null;
-                try {
-                    BZ = (Double) Double.parseDouble(blutzucker);
-                } catch (NumberFormatException e) {
-                    JOptionPane.showMessageDialog(null, "Fehler beim Parsen des Blutzuckerwertes: " + blutzucker, "Fehler", JOptionPane.ERROR_MESSAGE);
-                    continue;
-                }
-
-                String blutzuckerwertEinheitAkt = blutzuckerwertEinheit.getText();
-                BaseColor cellColor = null;
-                switch (blutzuckerwertEinheitAkt) {
-                    case "mmol/l":
-                        if (BZ < 3.9) cellColor = BaseColor.RED;
-                        else if (BZ >= 5 && BZ <= 6.9) cellColor = BaseColor.GREEN;
-                        else if (BZ > 8.8) cellColor = BaseColor.YELLOW;
-                        break;
-                    case "mg/dl":
-                        if (BZ < 70) cellColor = BaseColor.RED;
-                        else if (BZ >= 90 && BZ <= 125) cellColor = BaseColor.GREEN;
-                        else if (BZ > 160) cellColor = BaseColor.YELLOW;
-                        break;
-                    default:
-                        cellColor = BaseColor.GRAY;
-                        break;
-                }
-
-                pdfTable.addCell(createStandardCell(datum));
-                pdfTable.addCell(createStandardCell(uhrzeit));
-                pdfTable.addCell(createColoredCell(String.valueOf(blutzucker), cellColor));
-            }
-
-            document.add(pdfTable);
-            document.close();
-
-            conn.close();
-            return 0;
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(null, "Fehler beim Exportieren: " + ex.getMessage(), "Fehler", JOptionPane.ERROR_MESSAGE);
-            ex.printStackTrace();
-            return -1;
-        }
-    }
-
-
     public void masseinheitRadioButtonWindow() {
         JFrame radioFrame = new JFrame("RadioButton Auswahl");
         radioFrame.setDefaultCloseOperation(2);
@@ -666,36 +535,6 @@ public class FrameGuiPraktikum23 extends JFrame {
     }
 
 
-    // Methode zur Erstellung von Kopfzellen
-    private PdfPCell createHeaderCell(String text) {
-        Font font = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12, BaseColor.BLACK);
-        PdfPCell cell = new PdfPCell(new Phrase(text, font));
-        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
-        cell.setBackgroundColor(BaseColor.LIGHT_GRAY);
-        cell.setPadding(5);
-        return cell;
-    }
-
-    // Methode zur Erstellung von Standardzellen
-
-    private PdfPCell createStandardCell(String text) {
-        Font font = FontFactory.getFont(FontFactory.HELVETICA, 12, BaseColor.BLACK);
-        PdfPCell cell = new PdfPCell(new Phrase(text, font));
-        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
-        cell.setPadding(5);
-        return cell;
-    }
-    // Methode zur Erstellung von farbigen Zellen
-    private PdfPCell createColoredCell(String text, BaseColor color) {
-        Font font = FontFactory.getFont(FontFactory.HELVETICA, 12, BaseColor.BLACK);
-        PdfPCell cell = new PdfPCell(new Phrase(text, font));
-        cell.setBackgroundColor(color); // Hintergrundfarbe der Zelle
-        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
-        cell.setPadding(5);
-        return cell;
-    }
-
-
     // Main-Methode
     public static void main(String[] args) {
         new FrameGuiPraktikum23();
@@ -704,3 +543,4 @@ public class FrameGuiPraktikum23 extends JFrame {
 
 
 }
+
