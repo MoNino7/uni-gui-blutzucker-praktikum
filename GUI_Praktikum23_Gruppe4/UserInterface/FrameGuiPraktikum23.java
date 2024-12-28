@@ -423,7 +423,7 @@ public class FrameGuiPraktikum23 extends JFrame {
                 // Blutzuckerwert analysieren und Zellenfarbe bestimmen
                 Double BZ = null;
                 try {
-                    BZ = Double.parseDouble(blutzucker);
+                    BZ = (Double) Double.parseDouble(blutzucker);
                 } catch (NumberFormatException e) {
                     JOptionPane.showMessageDialog(null, "Fehler beim Parsen des Blutzuckerwertes: " + blutzucker, "Fehler", JOptionPane.ERROR_MESSAGE);
                     continue;
@@ -545,11 +545,34 @@ public class FrameGuiPraktikum23 extends JFrame {
             String datum = zeitstempelDatum.getText();
             String uhrzeit = zeitstempelUhrzeit.getText();
             String blutzucker = blutzuckerwertEingabe.getText();
+            String blutzuckerEinheit = blutzuckerwertEinheit.getText();
+            String mahlzeitengroesse = mahlzeitengroesseEingabe.getText();
+            String medikation = medikationEingabe.getText();
             String bemerkung = Angaben1.getText();
 
+            // Radio-Button-Werte extrahieren
+            String alkoholgenuss = "";
+            if (alkNie.isSelected()) {
+                alkoholgenuss = "nie";
+            } else if (alkSelten.isSelected()) {
+                alkoholgenuss = "selten";
+            } else if (alkOft.isSelected()) {
+                alkoholgenuss = "oft";
+            }
+
+            String koerperlicheAktivitaet = "";
+            if (aktivGering.isSelected()) {
+                koerperlicheAktivitaet = "gering";
+            } else if (aktivModerat.isSelected()) {
+                koerperlicheAktivitaet = "moderat";
+            } else if (aktivIntensiv.isSelected()) {
+                koerperlicheAktivitaet = "intensiv";
+            }
+
             // Daten validieren
-            if (name.isEmpty() || vorname.isEmpty() || geburtstag.isEmpty() || blutzucker.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Bitte alle Felder ausfüllen!");
+            if (name.isEmpty() || vorname.isEmpty() || geburtstag.isEmpty() || blutzucker.isEmpty() ||
+                    alkoholgenuss.isEmpty() || koerperlicheAktivitaet.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Bitte alle Felder ausfüllen !");
                 return -1;
             }
 
@@ -566,14 +589,20 @@ public class FrameGuiPraktikum23 extends JFrame {
                     "datum TEXT NOT NULL, " +
                     "uhrzeit TEXT NOT NULL, " +
                     "blutzucker TEXT NOT NULL, " +
+                    "blutzucker_einheit TEXT NOT NULL, " +
+                    "mahlzeitengroesse TEXT NOT NULL, " +
+                    "medikation TEXT NOT NULL, " +
+                    "alkoholgenuss TEXT NOT NULL, " +
+                    "koerperliche_aktivitaet TEXT, " +
                     "bemerkung TEXT);";
 
             Statement stmt = conn.createStatement();
-            stmt.execute(createTableSQL);  // Tabelle erstellen, falls sie noch nicht existiert
+            stmt.execute(createTableSQL); // Tabelle erstellen, falls sie noch nicht existiert
 
             // SQL zum Einfügen der Daten
-            String sql = "INSERT INTO patienten (name, vorname, geburtstag, datum, uhrzeit, blutzucker, bemerkung) " +
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO patienten (name, vorname, geburtstag, datum, uhrzeit, blutzucker, blutzucker_einheit, " +
+                    "mahlzeitengroesse, medikation, alkoholgenuss, koerperliche_aktivitaet, bemerkung) " +
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement ps = conn.prepareStatement(sql);
             ps.setString(1, name);
             ps.setString(2, vorname);
@@ -581,7 +610,12 @@ public class FrameGuiPraktikum23 extends JFrame {
             ps.setString(4, datum);
             ps.setString(5, uhrzeit);
             ps.setString(6, blutzucker);
-            ps.setString(7, bemerkung);
+            ps.setString(7, blutzuckerEinheit);
+            ps.setString(8, mahlzeitengroesse);
+            ps.setString(9, medikation);
+            ps.setString(10, alkoholgenuss);
+            ps.setString(11, koerperlicheAktivitaet);
+            ps.setString(12, bemerkung);
 
             ps.executeUpdate();
 
@@ -591,10 +625,11 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Fehler beim Speichern: " + ex.getMessage());
-            ex.printStackTrace();  // Optional, um den Stacktrace für Debugging zu sehen
+            ex.printStackTrace(); // Optional, um den Stacktrace für Debugging zu sehen
             return -1;
         }
     }
+
 
     // Methode zur Erstellung von Kopfzellen
     private PdfPCell createHeaderCell(String text) {
