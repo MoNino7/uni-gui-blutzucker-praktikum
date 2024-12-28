@@ -33,6 +33,7 @@ public class FrameGuiPraktikum23 extends JFrame {
 
     private JTextField blutzuckerwertEingabe;
     private JTextField blutzuckerwertEinheit;
+    private JTextField vorerkrankungEingabe;
 
 
     private JRadioButton optionMMOL = new JRadioButton("mmol/l");
@@ -43,6 +44,8 @@ public class FrameGuiPraktikum23 extends JFrame {
     private JRadioButton aktivGering = new JRadioButton("gering");
     private JRadioButton aktivModerat = new JRadioButton("moderat");
     private JRadioButton aktivIntensiv = new JRadioButton("intensiv");
+    private JRadioButton vorerkrankJa = new JRadioButton("Ja");
+    private JRadioButton vorerkrankNein = new JRadioButton("Nein");
 
     private JButton auswerten;
 
@@ -185,20 +188,6 @@ public class FrameGuiPraktikum23 extends JFrame {
         medikationEingabe.setBounds(300, 290, 200, 30);
         this.add(medikationEingabe);
 
-        alkNie.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
-        alkSelten.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
-        alkOft.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
-        alkNie.setBounds(300, 410, 60,30);
-        alkSelten.setBounds(360,410,70,30);
-        alkOft.setBounds(430, 410, 70, 30);
-        ButtonGroup alkGroup = new ButtonGroup();
-        alkGroup.add(alkNie);
-        alkGroup.add(alkSelten);
-        alkGroup.add(alkOft);
-        this.add(alkNie);
-        this.add(alkSelten);
-        this.add(alkOft);
-
         aktivGering.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
         aktivModerat.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
         aktivIntensiv.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
@@ -215,6 +204,51 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.add(aktivModerat);
         this.add(aktivIntensiv);
 
+
+        vorerkrankNein.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        vorerkrankJa.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        vorerkrankNein.setBounds(300, 370, 60, 30);
+        vorerkrankJa.setBounds(360,370, 40, 30);
+        ButtonGroup vorerkrankungen = new ButtonGroup();
+        vorerkrankungen.add(vorerkrankNein);
+        vorerkrankungen.add(vorerkrankJa);
+        this.add(vorerkrankNein);
+        this.add(vorerkrankJa);
+        vorerkrankungEingabe = new JTextField();
+        vorerkrankungEingabe.setBounds(400, 370, 100, 30);
+        vorerkrankungEingabe.setVisible(false);
+        this.add(vorerkrankungEingabe);
+        ActionListener actionListener = new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                JRadioButton source = (JRadioButton) e.getSource();
+                // Überprüfe, welcher Radio Button ausgewählt wurde
+                if (source == vorerkrankJa){
+                    vorerkrankungEingabe.setVisible(true);
+                }
+                if (source == vorerkrankNein){
+                    vorerkrankungEingabe.setText("");
+                    vorerkrankungEingabe.setVisible(false);
+                }
+            }
+        };
+        // Füge den ActionListener zu den Buttons hinzu
+        vorerkrankJa.addActionListener(actionListener);
+        vorerkrankNein.addActionListener(actionListener);
+
+        alkNie.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        alkSelten.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        alkOft.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        alkNie.setBounds(300, 410, 60,30);
+        alkSelten.setBounds(360,410,70,30);
+        alkOft.setBounds(430, 410, 70, 30);
+        ButtonGroup alkGroup = new ButtonGroup();
+        alkGroup.add(alkNie);
+        alkGroup.add(alkSelten);
+        alkGroup.add(alkOft);
+        this.add(alkNie);
+        this.add(alkSelten);
+        this.add(alkOft);
 
         Angaben1 = new JTextField();
         Angaben1.setBounds(300, 450, 200, 30);
@@ -254,6 +288,7 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.setLocationRelativeTo(null);
         this.setVisible(true);
     }
+
 
 
 
