@@ -192,9 +192,13 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.add(alkNein);
 
 
-        JRadioButton radioButton1 = new JRadioButton("Option 1");
-        JRadioButton radioButton2 = new JRadioButton("Option 2");
-        JRadioButton radioButton3 = new JRadioButton("Option 3");
+        JRadioButton radioButton1 = new JRadioButton("gering");
+        JRadioButton radioButton2 = new JRadioButton("moderat");
+        JRadioButton radioButton3 = new JRadioButton("intensiv");
+
+        radioButton1.setBounds(300, 337, 100, 20); // x=50, y=30, Breite=100, Höhe=20
+        radioButton2.setBounds(400, 337, 100, 20); // x=50, y=60
+        radioButton3.setBounds(500, 337, 100, 20); // x=50, y=90
 
         // Gruppiere die Radio Buttons, damit nur einer ausgewählt werden kann
         ButtonGroup group = new ButtonGroup();
