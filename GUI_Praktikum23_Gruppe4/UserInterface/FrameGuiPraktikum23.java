@@ -43,7 +43,7 @@ public class FrameGuiPraktikum23 extends JFrame {
     FrameGuiPraktikum23() {
 
         setDefaultCloseOperation(3);
-        setSize(600, 500);
+        setSize(600, 700);
         setTitle("Dokumentation der Blutzuckerwerte");
 
         ImageIcon image = new ImageIcon(getClass().getResource("medical_logo.jpg"));
@@ -90,15 +90,30 @@ public class FrameGuiPraktikum23 extends JFrame {
         medikationText.setBounds(50, 290, 200, 30);
         this.add(medikationText);
 
+        JLabel koerpAkt = new JLabel("K\u00F6rperliche Aktivit\u00E4t :");
+        koerpAkt.setForeground(black);
+        koerpAkt.setBounds(50, 330, 400, 30);
+        this.add(koerpAkt);
+
+        JLabel vorerkrankung = new JLabel("Vorerkrankungen:");
+        vorerkrankung.setForeground(black);
+        vorerkrankung.setBounds(50, 370, 400, 30);
+        this.add(vorerkrankung);
+
+        JLabel alkoholkonsum = new JLabel("Alkoholgenuss :");
+        alkoholkonsum.setForeground(black);
+        alkoholkonsum.setBounds(50, 410, 400, 30);
+        this.add(alkoholkonsum);
+
         JLabel Angaben = new JLabel("Bemerkungen :");
         Angaben.setForeground(black);
-        Angaben.setBounds(50, 330, 400, 30);
+        Angaben.setBounds(50, 450, 400, 30);
         this.add(Angaben);
 
         auswerten = new JButton("Auswerten");
         auswerten.setForeground(white);
         auswerten.setBackground(new Color(154, 154, 154));
-        auswerten.setBounds(300, 400, 200, 30);
+        auswerten.setBounds(300, 500, 200, 30);
         auswerten.setFocusable(false);
         add(this.auswerten);
         auswerten.addActionListener(new ActionListener() {
@@ -163,8 +178,24 @@ public class FrameGuiPraktikum23 extends JFrame {
         medikationEingabe.setBounds(300, 290, 200, 30);
         this.add(medikationEingabe);
 
+        JRadioButton radioButton1 = new JRadioButton("Option 1");
+        JRadioButton radioButton2 = new JRadioButton("Option 2");
+        JRadioButton radioButton3 = new JRadioButton("Option 3");
+
+        // Gruppiere die Radio Buttons, damit nur einer ausgewählt werden kann
+        ButtonGroup group = new ButtonGroup();
+        group.add(radioButton1);
+        group.add(radioButton2);
+        group.add(radioButton3);
+
+        // Füge die Radio Buttons dem JFrame hinzu
+        this.add(radioButton1);
+        this.add(radioButton2);
+        this.add(radioButton3);
+
+
         Angaben1 = new JTextField();
-        Angaben1.setBounds(300, 330, 200, 30);
+        Angaben1.setBounds(300, 450, 200, 30);
         this.add(Angaben1);
 
         JMenuBar menuBar = new JMenuBar();
