@@ -67,7 +67,7 @@ public class PdfGenerator {
                 return -1;
             }
 
-            String pdfPath = "C:\\Users\\UserKarim\\Documents\\BATIN\\WS2425\\GUI_WS2425\\gui_praktikum\\BlutzuckerWert_" + name + "_" + vorname + ".pdf";
+            String pdfPath = "C:\\Users\\UserKarim\\Documents\\BATIN\\WS2425\\GUI_WS2425\\gui_praktikum\\PDF_Ausgabe\\BlutzuckerWert_" + name + "_" + vorname + ".pdf";
             Document document = new Document();
             PdfWriter.getInstance(document, new FileOutputStream(pdfPath));
             document.open();

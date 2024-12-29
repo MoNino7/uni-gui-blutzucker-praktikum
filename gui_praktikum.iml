@@ -10,24 +10,8 @@
     </content>
     <orderEntry type="jdk" jdkName="21" jdkType="JavaSDK" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry type="module-library" exported="">
-      <library>
-        <CLASSES>
-          <root url="jar://$MODULE_DIR$/sqlite-jdbc-3.47.1.0.jar!/" />
-        </CLASSES>
-        <JAVADOC />
-        <SOURCES />
-      </library>
-    </orderEntry>
-    <orderEntry type="module-library" exported="">
-      <library>
-        <CLASSES>
-          <root url="jar://$MODULE_DIR$/itextpdf-5.5.13.4.jar!/" />
-        </CLASSES>
-        <JAVADOC />
-        <SOURCES />
-      </library>
-    </orderEntry>
     <orderEntry type="library" exported="" name="jcalendar-1.4" level="project" />
+    <orderEntry type="library" exported="" name="sqlite-jdbc-3.47.1.0" level="project" />
+    <orderEntry type="library" exported="" name="itextpdf-5.5.13.4" level="project" />
   </component>
 </module>
