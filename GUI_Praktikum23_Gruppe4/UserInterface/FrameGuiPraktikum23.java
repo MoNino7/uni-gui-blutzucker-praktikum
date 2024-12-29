@@ -376,7 +376,7 @@ public class FrameGuiPraktikum23 extends JFrame {
 
 
     public void masseinheitRadioButtonWindow() {
-        JFrame radioFrame = new JFrame("RadioButton Auswahl");
+        JFrame radioFrame = new JFrame("Maßeinheit Festlegen");
         radioFrame.setDefaultCloseOperation(2);
         radioFrame.setSize(300, 200);
         radioFrame.setLayout(new BorderLayout());
@@ -500,7 +500,7 @@ public class FrameGuiPraktikum23 extends JFrame {
             String geburtstag = formatter.format(selectedDate);
 
             // Verbindung zur SQLite-Datenbank
-            String dbUrl = "jdbc:sqlite:C:\\Users\\UserKarim\\Documents\\BATIN\\WS2425\\GUI_WS2425\\gui_praktikum\\PatientenDB.db";
+            String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
             Connection conn = DriverManager.getConnection(dbUrl);
 
             // SQL zum Erstellen der Tabelle, falls sie noch nicht existiert

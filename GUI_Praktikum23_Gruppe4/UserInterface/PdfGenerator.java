@@ -26,7 +26,7 @@ public class PdfGenerator {
 
     public int erstellePdf() {
         try {
-            String dbUrl = "jdbc:sqlite:C:\\Users\\UserKarim\\Documents\\BATIN\\WS2425\\GUI_WS2425\\gui_praktikum\\PatientenDB.db";
+            String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
             Connection conn = DriverManager.getConnection(dbUrl);
 
             if (name.isEmpty() || vorname.isEmpty()) {
@@ -35,10 +35,10 @@ public class PdfGenerator {
             }
 
             String patientSql = "SELECT geburtstag FROM patienten WHERE name = ? AND vorname = ?";
-            PreparedStatement patientStmt = conn.prepareStatement(patientSql);
-            patientStmt.setString(1, name);
-            patientStmt.setString(2, vorname);
-            ResultSet patientRs = patientStmt.executeQuery();
+            PreparedStatement patientSmt = conn.prepareStatement(patientSql);
+            patientSmt.setString(1, name);
+            patientSmt.setString(2, vorname);
+            ResultSet patientRs = patientSmt.executeQuery();
 
             if (!patientRs.next()) {
                 JOptionPane.showMessageDialog(null, "Patient nicht gefunden: " + name + " " + vorname);
@@ -48,7 +48,7 @@ public class PdfGenerator {
 
             String geburtstag = patientRs.getString("geburtstag");
 
-            String sql = "SELECT datum, uhrzeit, blutzucker, einheit FROM patienten " +
+            String sql = "SELECT datum, uhrzeit, blutzucker, blutzucker_einheit FROM patienten " +
                     "WHERE name = ? AND vorname = ? AND datum >= date('now', '-31 days') ORDER BY datum, uhrzeit";
             PreparedStatement stmt = conn.prepareStatement(sql);
             stmt.setString(1, name);
@@ -61,7 +61,7 @@ public class PdfGenerator {
                 String datum = rs.getString("datum");
                 String uhrzeit = rs.getString("uhrzeit");
                 String blutzucker = rs.getString("blutzucker");
-                String dbEinheit = rs.getString("einheit");
+                String dbEinheit = rs.getString("blutzucker_einheit");
 
                 Double bzValue = parseBlutzuckerValue(blutzucker);
 
@@ -84,7 +84,7 @@ public class PdfGenerator {
                 return -1;
             }
 
-            String pdfPath = "C:\\Users\\UserKarim\\Documents\\BATIN\\WS2425\\GUI_WS2425\\gui_praktikum\\PDF_Ausgabe\\BlutzuckerWert_" + name + "_" + vorname + ".pdf";
+            String pdfPath = "/home/mo/Uni/3Semester/gui_praktikum/PDF_Ausgabe/BlutzuckerWert_" + name + "_" + vorname + ".pdf";
             Document document = new Document();
             PdfWriter.getInstance(document, new FileOutputStream(pdfPath));
             document.open();
