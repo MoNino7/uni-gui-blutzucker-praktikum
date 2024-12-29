@@ -1,4 +1,6 @@
 
+import com.toedter.calendar.JDateChooser;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -17,7 +19,6 @@ import static java.awt.Color.*;
 public class FrameGuiPraktikum23 extends JFrame {
 
     // Globale Variablen
-    private final JTextField geburtstagEingabe;
     private final JTextField zeitstempelDatum;
     private final JTextField zeitstempelUhrzeit;
     private final JTextField mahlzeitengroesseEingabe;
@@ -35,15 +36,21 @@ public class FrameGuiPraktikum23 extends JFrame {
     private JRadioButton optionMG = new JRadioButton("mg/dl");
     private JRadioButton alkNie = new JRadioButton("nie");
     private JRadioButton alkSelten = new JRadioButton( "selten");
+    ButtonGroup alkGroup;
     private JRadioButton alkOft = new JRadioButton("oft");
     private JRadioButton aktivGering = new JRadioButton("gering");
     private JRadioButton aktivModerat = new JRadioButton("moderat");
     private JRadioButton aktivIntensiv = new JRadioButton("intensiv");
+    ButtonGroup aktivitaetGroup;
     private JRadioButton vorerkrankJa = new JRadioButton("Ja");
     private JRadioButton vorerkrankNein = new JRadioButton("Nein");
+    ButtonGroup vorerkrankungenGroup;
+    private JDateChooser dateChooser;
 
     private JButton auswerten;
     PdfGenerator pdfGenerator;
+
+    private String dateString;
 
     FrameGuiPraktikum23() {
 
@@ -140,10 +147,9 @@ public class FrameGuiPraktikum23 extends JFrame {
         vornameEingabe.setBounds(300, 50, 200, 30);
         this.add(vornameEingabe);
 
-        geburtstagEingabe = new JTextField();
-        geburtstagEingabe.setBounds(300, 90, 200, 30);
-        this.add(geburtstagEingabe);
-
+        dateChooser = new JDateChooser();
+        dateChooser.setBounds(300, 90, 200, 30);
+        this.add(dateChooser);
         zeitstempelDatum = new JTextField();
         zeitstempelDatum.setBounds(300, 130, 200, 30);
         zeitstempelDatum.setBorder(null);
@@ -189,10 +195,10 @@ public class FrameGuiPraktikum23 extends JFrame {
         aktivModerat.setBounds(360, 330, 70, 30); // x=50, y=60
         aktivIntensiv.setBounds(430, 330, 70, 30); // x=50, y=90
         // Gruppiere die Radio Buttons, damit nur einer ausgewählt werden kann
-        ButtonGroup group = new ButtonGroup();
-        group.add(aktivGering);
-        group.add(aktivModerat);
-        group.add(aktivIntensiv);
+        aktivitaetGroup = new ButtonGroup();
+        aktivitaetGroup.add(aktivGering);
+        aktivitaetGroup.add(aktivModerat);
+        aktivitaetGroup.add(aktivIntensiv);
         // Füge die Radio Buttons dem JFrame hinzu
         this.add(aktivGering);
         this.add(aktivModerat);
@@ -203,9 +209,9 @@ public class FrameGuiPraktikum23 extends JFrame {
         vorerkrankJa.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
         vorerkrankNein.setBounds(300, 370, 60, 30);
         vorerkrankJa.setBounds(360,370, 40, 30);
-        ButtonGroup vorerkrankungen = new ButtonGroup();
-        vorerkrankungen.add(vorerkrankNein);
-        vorerkrankungen.add(vorerkrankJa);
+        vorerkrankungenGroup = new ButtonGroup();
+        vorerkrankungenGroup.add(vorerkrankNein);
+        vorerkrankungenGroup.add(vorerkrankJa);
         this.add(vorerkrankNein);
         this.add(vorerkrankJa);
         vorerkrankungEingabe = new JTextField();
@@ -236,7 +242,7 @@ public class FrameGuiPraktikum23 extends JFrame {
         alkNie.setBounds(300, 410, 60,30);
         alkSelten.setBounds(360,410,70,30);
         alkOft.setBounds(430, 410, 70, 30);
-        ButtonGroup alkGroup = new ButtonGroup();
+        alkGroup = new ButtonGroup();
         alkGroup.add(alkNie);
         alkGroup.add(alkSelten);
         alkGroup.add(alkOft);
@@ -282,8 +288,6 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.setLocationRelativeTo(null);
         this.setVisible(true);
     }
-
-
 
 
     private void speicherEinheit() {
@@ -360,11 +364,15 @@ public class FrameGuiPraktikum23 extends JFrame {
     private void clearFelder() {
         nameEingabe.setText("");
         vornameEingabe.setText("");
-        geburtstagEingabe.setText("");
+        dateChooser.setDate(null);
         blutzuckerwertEingabe.setText("");
         mahlzeitengroesseEingabe.setText("");
         medikationEingabe.setText("");
         Angaben1.setText("");
+        alkGroup.clearSelection();
+        aktivitaetGroup.clearSelection();
+        vorerkrankungenGroup.clearSelection();
+        vorerkrankungEingabe.setText("");
     }
 
 
@@ -443,7 +451,7 @@ public class FrameGuiPraktikum23 extends JFrame {
             // Eingabewerte aus Formularen holen
             String name = nameEingabe.getText();
             String vorname = vornameEingabe.getText();
-            String geburtstag = geburtstagEingabe.getText();
+            Date selectedDate = dateChooser.getDate(); // Datum holen
             String datum = zeitstempelDatum.getText();
             String uhrzeit = zeitstempelUhrzeit.getText();
             String blutzucker = blutzuckerwertEingabe.getText();
@@ -482,15 +490,18 @@ public class FrameGuiPraktikum23 extends JFrame {
             }
 
             // Daten validieren
-            if (name.isEmpty() || vorname.isEmpty() || geburtstag.isEmpty() || blutzucker.isEmpty() ||
+            if (name.isEmpty() || vorname.isEmpty() || selectedDate == null || blutzucker.isEmpty() ||
                     alkoholgenuss.isEmpty() || koerperlicheAktivitaet.isEmpty() || vorerkrankung.isEmpty() ||
                     (vorerkrankung.equals("ja") && vorerkrankungDetails.isEmpty())) {
                 JOptionPane.showMessageDialog(this, "Bitte alle Felder ausfüllen !");
                 return -1;
             }
 
+            SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.y"); // Format definieren
+            String geburtstag = formatter.format(selectedDate);
+
             // Verbindung zur SQLite-Datenbank
-            String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
+            String dbUrl = "jdbc:sqlite:C:\\Users\\UserKarim\\Documents\\BATIN\\WS2425\\GUI_WS2425\\gui_praktikum\\PatientenDB.db";
             Connection conn = DriverManager.getConnection(dbUrl);
 
             // SQL zum Erstellen der Tabelle, falls sie noch nicht existiert

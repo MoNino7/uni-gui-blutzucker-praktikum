@@ -27,7 +27,7 @@ public class PdfGenerator {
 
     public int erstellePdf() {
         try {
-            String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
+            String dbUrl = "jdbc:sqlite:C:\\Users\\UserKarim\\Documents\\BATIN\\WS2425\\GUI_WS2425\\gui_praktikum\\PatientenDB.db";
             Connection conn = DriverManager.getConnection(dbUrl);
 
             if (name.isEmpty() || vorname.isEmpty()) {
@@ -67,7 +67,7 @@ public class PdfGenerator {
                 return -1;
             }
 
-            String pdfPath = "/home/mo/Uni/3Semester/gui_praktikum/BlutzuckerWert_" + name + "_" + vorname + ".pdf";
+            String pdfPath = "C:\\Users\\UserKarim\\Documents\\BATIN\\WS2425\\GUI_WS2425\\gui_praktikum\\BlutzuckerWert_" + name + "_" + vorname + ".pdf";
             Document document = new Document();
             PdfWriter.getInstance(document, new FileOutputStream(pdfPath));
             document.open();
