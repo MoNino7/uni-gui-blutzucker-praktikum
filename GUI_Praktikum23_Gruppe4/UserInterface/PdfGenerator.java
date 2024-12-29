@@ -67,14 +67,14 @@ public class PdfGenerator {
 
                 // Konvertiere in die Standard-Einheit, falls nötig
                 if (bzValue != null && !dbEinheit.equalsIgnoreCase(blutzuckerEinheit)) {
-                    if (dbEinheit.equals("mmol/l") && blutzuckerEinheit.equals("mg/dl")) {
+                    if ("mmol/l".equalsIgnoreCase(dbEinheit) && "mg/dl".equalsIgnoreCase(blutzuckerEinheit)) {
                         bzValue = bzValue * 18; // mmol/l -> mg/dl
-                    } else if (dbEinheit.equals("mg/dl") && blutzuckerEinheit.equals("mmol/l")) {
+                    } else if ("mg/dl".equalsIgnoreCase(dbEinheit) && "mmol/l".equalsIgnoreCase(blutzuckerEinheit)) {
                         bzValue = bzValue / 18; // mg/dl -> mmol/l
                     }
                 }
 
-                // Hinzufügen der konvertierten Werte zum Model
+                System.out.println("Datum: " + datum + ", Uhrzeit: " + uhrzeit + ", Wert: " + bzValue + " " + blutzuckerEinheit);
                 model.addRow(new Object[]{datum, uhrzeit, String.format("%.2f", bzValue)});
             }
 
@@ -153,29 +153,33 @@ public class PdfGenerator {
     }
 
     private Double parseBlutzuckerValue(String blutzucker) {
+        if (blutzucker == null || blutzucker.isEmpty()) {
+            return null;
+        }
         try {
+            // Konvertiert das Komma zu einem Punkt, wenn nötig
+            blutzucker = blutzucker.replace(",", ".");
             return Double.parseDouble(blutzucker);
         } catch (NumberFormatException e) {
+            System.out.println("Ungültiger Blutzuckerwert: " + blutzucker);
             return null;
         }
     }
 
+
     private BaseColor determineCellColor(Double bzValue, String einheit) {
         if (bzValue == null) return BaseColor.GRAY;
-        switch (einheit) {
-            case "mmol/l":
-                if (bzValue < 3.9) return BaseColor.RED;
-                else if (bzValue >= 5 && bzValue <= 6.9) return BaseColor.GREEN;
-                else if (bzValue > 8.8) return BaseColor.YELLOW;
-                break;
-            case "mg/dl":
-                if (bzValue < 70) return BaseColor.RED;
-                else if (bzValue >= 90 && bzValue <= 125) return BaseColor.GREEN;
-                else if (bzValue > 160) return BaseColor.YELLOW;
-                break;
-            default:
-                return BaseColor.GRAY;
+
+        if ("mmol/l".equalsIgnoreCase(einheit)) {
+            if (bzValue < 3.9) return BaseColor.RED; // Niedrig
+            else if (bzValue >= 3.9 && bzValue <= 6.9) return BaseColor.GREEN; // Normal
+            else return BaseColor.YELLOW; // Hoch
+        } else if ("mg/dl".equalsIgnoreCase(einheit)) {
+            if (bzValue < 70) return BaseColor.RED; // Niedrig
+            else if (bzValue >= 70 && bzValue <= 125) return BaseColor.GREEN; // Normal
+            else return BaseColor.YELLOW; // Hoch
         }
-        return BaseColor.GRAY;
+
+        return BaseColor.GRAY; // Standardfarbe
     }
 }
