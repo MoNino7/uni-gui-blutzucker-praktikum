@@ -148,7 +148,9 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         dateChooser = new JDateChooser();
         dateChooser.setBounds(300, 90, 200, 30);
+        dateChooser.setDateFormatString("dd.MM.y");
         this.add(dateChooser);
+
         zeitstempelDatum = new JTextField();
         zeitstempelDatum.setBounds(300, 130, 200, 30);
         zeitstempelDatum.setBorder(null);
