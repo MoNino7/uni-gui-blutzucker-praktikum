@@ -17,9 +17,8 @@ public class PdfGenerator {
     private String vorname;
     private String blutzuckerEinheit;
 
-    // Konstruktor, der die Werte der JTextFields als Parameter übernimmt
+    // Konstruktor
     public PdfGenerator(JTextField nameEingabe, JTextField vornameEingabe, JTextField blutzuckerwertEinheit) {
-        // Zuweisung der Textwerte aus den JTextFields
         this.name = nameEingabe.getText().trim();
         this.vorname = vornameEingabe.getText().trim();
         this.blutzuckerEinheit = blutzuckerwertEinheit.getText();
@@ -49,7 +48,7 @@ public class PdfGenerator {
 
             String geburtstag = patientRs.getString("geburtstag");
 
-            String sql = "SELECT datum, uhrzeit, blutzucker FROM patienten " +
+            String sql = "SELECT datum, uhrzeit, blutzucker, einheit FROM patienten " +
                     "WHERE name = ? AND vorname = ? AND datum >= date('now', '-31 days') ORDER BY datum, uhrzeit";
             PreparedStatement stmt = conn.prepareStatement(sql);
             stmt.setString(1, name);
@@ -57,8 +56,26 @@ public class PdfGenerator {
             ResultSet rs = stmt.executeQuery();
 
             DefaultTableModel model = new DefaultTableModel(new String[]{"Datum", "Uhrzeit", "Blutzucker"}, 0);
+
             while (rs.next()) {
-                model.addRow(new Object[]{rs.getString("datum"), rs.getString("uhrzeit"), rs.getString("blutzucker")});
+                String datum = rs.getString("datum");
+                String uhrzeit = rs.getString("uhrzeit");
+                String blutzucker = rs.getString("blutzucker");
+                String dbEinheit = rs.getString("einheit");
+
+                Double bzValue = parseBlutzuckerValue(blutzucker);
+
+                // Konvertiere in die Standard-Einheit, falls nötig
+                if (bzValue != null && !dbEinheit.equalsIgnoreCase(blutzuckerEinheit)) {
+                    if (dbEinheit.equals("mmol/l") && blutzuckerEinheit.equals("mg/dl")) {
+                        bzValue = bzValue * 18; // mmol/l -> mg/dl
+                    } else if (dbEinheit.equals("mg/dl") && blutzuckerEinheit.equals("mmol/l")) {
+                        bzValue = bzValue / 18; // mg/dl -> mmol/l
+                    }
+                }
+
+                // Hinzufügen der konvertierten Werte zum Model
+                model.addRow(new Object[]{datum, uhrzeit, String.format("%.2f", bzValue)});
             }
 
             if (model.getRowCount() == 0) {
@@ -87,21 +104,21 @@ public class PdfGenerator {
             for (int i = 0; i < model.getRowCount(); i++) {
                 String datum = model.getValueAt(i, 0).toString();
                 String uhrzeit = model.getValueAt(i, 1).toString();
-                String blutzucker = model.getValueAt(i, 2).toString();
+                String bzValue = model.getValueAt(i, 2).toString();
 
-                Double bzValue = parseBlutzuckerValue(blutzucker);
-                BaseColor cellColor = determineCellColor(bzValue, blutzuckerEinheit);
+                Double bzValueDouble = parseBlutzuckerValue(bzValue);
+                BaseColor cellColor = determineCellColor(bzValueDouble, blutzuckerEinheit);
 
                 pdfTable.addCell(createStandardCell(datum));
                 pdfTable.addCell(createStandardCell(uhrzeit));
-                pdfTable.addCell(createColoredCell(blutzucker, cellColor));
+                pdfTable.addCell(createColoredCell(bzValue, cellColor));
             }
 
             document.add(pdfTable);
             document.close();
-
             conn.close();
             return 0;
+
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(null, "Fehler beim Exportieren: " + ex.getMessage(), "Fehler", JOptionPane.ERROR_MESSAGE);
             ex.printStackTrace();

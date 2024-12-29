@@ -46,7 +46,6 @@ public class FrameGuiPraktikum23 extends JFrame {
     private JRadioButton vorerkrankNein = new JRadioButton("Nein");
     ButtonGroup vorerkrankungenGroup;
     private JDateChooser dateChooser;
-
     private JButton auswerten;
     PdfGenerator pdfGenerator;
 
