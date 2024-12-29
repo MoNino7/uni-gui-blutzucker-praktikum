@@ -305,7 +305,7 @@ public class FrameGuiPraktikum23 extends JFrame {
         properties.setProperty("blutzuckerEinheit", einheit);
 
         // Speichern der Einheit in der Datei
-        try (FileOutputStream fos = new FileOutputStream("einheit.properties")) {
+        try (FileOutputStream fos = new FileOutputStream("./resources/einheit.properties")) {
             properties.store(fos, "Blutzucker Einheiten");
             System.out.println("Einheit erfolgreich gespeichert: " + einheit);
         } catch (IOException e) {
@@ -318,7 +318,7 @@ public class FrameGuiPraktikum23 extends JFrame {
         Properties properties = new Properties();
         String standardEinheit = "mmol/l";
 
-        try (FileInputStream fis = new FileInputStream("einheit.properties")) {
+        try (FileInputStream fis = new FileInputStream("./resources/einheit.properties")) {
             properties.load(fis);
 
             // Die gespeicherte Einheit abrufen
@@ -349,7 +349,7 @@ public class FrameGuiPraktikum23 extends JFrame {
 
             // Neue Datei erstellen und Standardwert speichern
             properties.setProperty("blutzuckerEinheit", standardEinheit);
-            try (FileOutputStream fos = new FileOutputStream("einheit.properties")) {
+            try (FileOutputStream fos = new FileOutputStream("./resources/einheit.properties")) {
                 properties.store(fos, "Blutzucker Einheiten");
                 System.out.println("Neue Datei 'einheit.properties' wurde erstellt mit Standardwert: " + standardEinheit);
             } catch (IOException ioException) {
