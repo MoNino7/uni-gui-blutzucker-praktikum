@@ -23,7 +23,7 @@ public class FrameGuiPraktikum23 extends JFrame {
     private final JTextField zeitstempelUhrzeit;
     private final JTextField mahlzeitengroesseEingabe;
     private final JTextField medikationEingabe;
-    private final JTextField Angaben1;
+    private final JTextField bemerkungenEingabe;
     protected final JTextField nameEingabe;
     protected final JTextField vornameEingabe;
 
@@ -101,25 +101,25 @@ public class FrameGuiPraktikum23 extends JFrame {
         medikationText.setBounds(50, 290, 200, 30);
         this.add(medikationText);
 
-        JLabel koerpAkt = new JLabel("K\u00F6rperliche Aktivit\u00E4t :");
-        koerpAkt.setForeground(black);
-        koerpAkt.setBounds(50, 330, 400, 30);
-        this.add(koerpAkt);
+        JLabel koerpAktText = new JLabel("K\u00F6rperliche Aktivit\u00E4t :");
+        koerpAktText.setForeground(black);
+        koerpAktText.setBounds(50, 330, 400, 30);
+        this.add(koerpAktText);
 
-        JLabel vorerkrankung = new JLabel("Vorerkrankungen:");
-        vorerkrankung.setForeground(black);
-        vorerkrankung.setBounds(50, 370, 400, 30);
-        this.add(vorerkrankung);
+        JLabel vorerkrankungText = new JLabel("Vorerkrankungen:");
+        vorerkrankungText.setForeground(black);
+        vorerkrankungText.setBounds(50, 370, 400, 30);
+        this.add(vorerkrankungText);
 
-        JLabel alkoholkonsum = new JLabel("Alkoholgenuss :");
-        alkoholkonsum.setForeground(black);
-        alkoholkonsum.setBounds(50, 410, 400, 30);
-        this.add(alkoholkonsum);
+        JLabel alkoholkonsumText = new JLabel("Alkoholgenuss :");
+        alkoholkonsumText.setForeground(black);
+        alkoholkonsumText.setBounds(50, 410, 400, 30);
+        this.add(alkoholkonsumText);
 
-        JLabel Angaben = new JLabel("Bemerkungen :");
-        Angaben.setForeground(black);
-        Angaben.setBounds(50, 450, 400, 30);
-        this.add(Angaben);
+        JLabel bemerkungenText = new JLabel("Bemerkungen :");
+        bemerkungenText.setForeground(black);
+        bemerkungenText.setBounds(50, 450, 400, 30);
+        this.add(bemerkungenText);
 
         auswerten = new JButton("Auswerten");
         auswerten.setForeground(white);
@@ -249,9 +249,9 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.add(alkSelten);
         this.add(alkOft);
 
-        Angaben1 = new JTextField();
-        Angaben1.setBounds(300, 450, 200, 30);
-        this.add(Angaben1);
+        bemerkungenEingabe = new JTextField();
+        bemerkungenEingabe.setBounds(300, 450, 200, 30);
+        this.add(bemerkungenEingabe);
 
         JMenuBar menuBar = new JMenuBar();
         JMenu dateiMenu = new JMenu("Datei");
@@ -367,7 +367,7 @@ public class FrameGuiPraktikum23 extends JFrame {
         blutzuckerwertEingabe.setText("");
         mahlzeitengroesseEingabe.setText("");
         medikationEingabe.setText("");
-        Angaben1.setText("");
+        bemerkungenEingabe.setText("");
         alkGroup.clearSelection();
         aktivitaetGroup.clearSelection();
         vorerkrankungenGroup.clearSelection();
@@ -377,7 +377,7 @@ public class FrameGuiPraktikum23 extends JFrame {
 
     public void masseinheitRadioButtonWindow() {
         JFrame radioFrame = new JFrame("Maßeinheit Festlegen");
-        radioFrame.setDefaultCloseOperation(2);
+        radioFrame.setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         radioFrame.setSize(300, 200);
         radioFrame.setLayout(new BorderLayout());
 
@@ -457,7 +457,7 @@ public class FrameGuiPraktikum23 extends JFrame {
             String blutzuckerEinheit = blutzuckerwertEinheit.getText();
             String mahlzeitengroesse = mahlzeitengroesseEingabe.getText();
             String medikation = medikationEingabe.getText();
-            String bemerkung = Angaben1.getText();
+            String bemerkung = bemerkungenEingabe.getText();
 
             // Radio-Button-Werte extrahieren
             String alkoholgenuss = "";
@@ -500,7 +500,7 @@ public class FrameGuiPraktikum23 extends JFrame {
             String geburtstag = formatter.format(selectedDate);
 
             // Verbindung zur SQLite-Datenbank
-            String dbUrl = "jdbc:sqlite:/home/mo/Uni/3Semester/gui_praktikum/PatientenDB.db";
+            String dbUrl = "jdbc:sqlite:resources/PatientenDB.db"; // Relativer Pfad
             Connection conn = DriverManager.getConnection(dbUrl);
 
             // SQL zum Erstellen der Tabelle, falls sie noch nicht existiert
