@@ -50,7 +50,7 @@ public class PdfGenerator {
             String geburtstag = patientRs.getString("geburtstag");
 
             String sql = "SELECT datum, uhrzeit, blutzucker, blutzucker_einheit FROM patienten " +
-                    "WHERE name = ? AND vorname = ? ORDER BY datum, uhrzeit";
+                    "WHERE name = ? AND vorname = ? AND datum >= date('now', '-31 days') ORDER BY datum, uhrzeit";
             PreparedStatement stmt = conn.prepareStatement(sql);
             stmt.setString(1, name);
             stmt.setString(2, vorname);

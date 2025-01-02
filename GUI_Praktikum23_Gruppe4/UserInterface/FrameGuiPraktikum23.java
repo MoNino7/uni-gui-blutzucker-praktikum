@@ -449,8 +449,8 @@ public class FrameGuiPraktikum23 extends JFrame {
             // Eingabewerte aus Formularen holen
             String name = nameEingabe.getText();
             String vorname = vornameEingabe.getText();
-            Date selectedDate = dateChooser.getDate(); // Datum holen
-            String datum = zeitstempelDatum.getText();
+            Date selectedGeburtstag = dateChooser.getDate(); // Datum holen
+            String datum = (new SimpleDateFormat("YYYY-MM-DD")).format(currentDateComparable);
             String uhrzeit = zeitstempelUhrzeit.getText();
             String blutzucker = blutzuckerwertEingabe.getText();
             String blutzuckerEinheit = blutzuckerwertEinheit.getText();
@@ -488,7 +488,7 @@ public class FrameGuiPraktikum23 extends JFrame {
             }
 
             // Daten validieren
-            if (selectedDate.compareTo(currentDateComparable) > 0){
+            if (selectedGeburtstag.compareTo(currentDateComparable) > 0){
                 JOptionPane.showMessageDialog(this, "Geben Sie ein gültiges Geburtsdatum ein!"); // Ausgabe: Ungültiger Double-Wert
                 return -1;
             }
@@ -498,7 +498,7 @@ public class FrameGuiPraktikum23 extends JFrame {
                 JOptionPane.showMessageDialog(this, "Bitte benutzen Sie zulässige Werte für den Blutzuckerwert!"); // Ausgabe: Ungültiger Double-Wert
                 return -1;
             }
-            if (name.isEmpty() || vorname.isEmpty() || selectedDate == null || blutzucker.isEmpty() ||
+            if (name.isEmpty() || vorname.isEmpty() || selectedGeburtstag == null || blutzucker.isEmpty() ||
                     alkoholgenuss.isEmpty() || koerperlicheAktivitaet.isEmpty() || vorerkrankung.isEmpty() ||
                     (vorerkrankung.equals("ja") && vorerkrankungDetails.isEmpty())) {
                 JOptionPane.showMessageDialog(this, "Bitte alle Felder ausfüllen !");
@@ -506,7 +506,7 @@ public class FrameGuiPraktikum23 extends JFrame {
             }
 
             SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.y"); // Format definieren
-            String geburtstag = formatter.format(selectedDate);
+            String geburtstag = formatter.format(selectedGeburtstag);
 
             // Verbindung zur SQLite-Datenbank
             String dbUrl = "jdbc:sqlite:resources/PatientenDB.db"; // Relativer Pfad
