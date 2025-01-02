@@ -30,36 +30,39 @@ public class FrameGuiPraktikum23 extends JFrame {
     private JTextField blutzuckerwertEingabe;
     private JTextField blutzuckerwertEinheit;
     private JTextField vorerkrankungEingabe;
-    private JTextField getVorerkrankungEingabe;
 
     private JRadioButton optionMMOL = new JRadioButton("mmol/l");
     private JRadioButton optionMG = new JRadioButton("mg/dl");
     private JRadioButton alkNie = new JRadioButton("nie");
     private JRadioButton alkSelten = new JRadioButton( "selten");
     ButtonGroup alkGroup;
+
     private JRadioButton alkOft = new JRadioButton("oft");
     private JRadioButton aktivGering = new JRadioButton("gering");
     private JRadioButton aktivModerat = new JRadioButton("moderat");
     private JRadioButton aktivIntensiv = new JRadioButton("intensiv");
     ButtonGroup aktivitaetGroup;
+
     private JRadioButton vorerkrankJa = new JRadioButton("Ja");
     private JRadioButton vorerkrankNein = new JRadioButton("Nein");
     ButtonGroup vorerkrankungenGroup;
+
     private JDateChooser dateChooser;
     private JButton auswerten;
     PdfGenerator pdfGenerator;
+    private Date currentDateComparable;
 
-    private String dateString;
+
 
     FrameGuiPraktikum23() {
 
-        setDefaultCloseOperation(3);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setSize(600, 600);
         setTitle("Dokumentation der Blutzuckerwerte");
 
-        ImageIcon image = new ImageIcon(getClass().getResource("medical_logo.jpg"));
+        ImageIcon image = new ImageIcon(("./resources/medical_logo.jpg"));
         setIconImage(image.getImage());
-        setLayout((LayoutManager) null);
+        setLayout(null);
 
         JLabel nameText = new JLabel("Name:");
         nameText.setForeground(black);
@@ -91,7 +94,7 @@ public class FrameGuiPraktikum23 extends JFrame {
         blutzuckerwertText.setBounds(50, 210, 200, 30);
         this.add(blutzuckerwertText);
 
-        JLabel mahlzeitengroesseText = new JLabel("Mahlzeitengröße :");
+        JLabel mahlzeitengroesseText = new JLabel("Mahlzeitengr\u00F6\u00DFe :");
         mahlzeitengroesseText.setForeground(black);
         mahlzeitengroesseText.setBounds(50, 250, 200, 30);
         this.add(mahlzeitengroesseText);
@@ -164,6 +167,7 @@ public class FrameGuiPraktikum23 extends JFrame {
         Timer timer = new Timer(1000, (e) -> {
             String currentDate = (new SimpleDateFormat("dd.MM.yyyy")).format(new Date());
             String currentTime = (new SimpleDateFormat("HH:mm:ss")).format(new Date());
+            currentDateComparable = new Date();
             zeitstempelDatum.setText(currentDate);
             zeitstempelUhrzeit.setText(currentTime);
         });
@@ -173,13 +177,13 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         blutzuckerwertEingabe = new JTextField();
         blutzuckerwertEingabe.setBounds(300, 210, 150, 30);
-        this.add(this.blutzuckerwertEingabe);
+        this.add(blutzuckerwertEingabe);
 
         blutzuckerwertEinheit = new JTextField("mmol/l");
         blutzuckerwertEinheit.setBounds(460, 210, 40, 30);
         blutzuckerwertEinheit.setEditable(false);
         blutzuckerwertEinheit.setBorder(null);
-        this.add(this.blutzuckerwertEinheit);
+        this.add(blutzuckerwertEinheit);
 
         mahlzeitengroesseEingabe = new JTextField();
         mahlzeitengroesseEingabe.setBounds(300, 250, 200, 30);
@@ -195,12 +199,12 @@ public class FrameGuiPraktikum23 extends JFrame {
         aktivGering.setBounds(300, 330, 60, 30); // x=50, y=30, Breite=100, Höhe=20
         aktivModerat.setBounds(360, 330, 70, 30); // x=50, y=60
         aktivIntensiv.setBounds(430, 330, 70, 30); // x=50, y=90
-        // Gruppiere die Radio Buttons, damit nur einer ausgewählt werden kann
+        // Gruppiere die Radiobuttons, damit nur einer ausgewählt werden kann
         aktivitaetGroup = new ButtonGroup();
         aktivitaetGroup.add(aktivGering);
         aktivitaetGroup.add(aktivModerat);
         aktivitaetGroup.add(aktivIntensiv);
-        // Füge die Radio Buttons dem JFrame hinzu
+        // Füge die Radiobuttons dem JFrame hinzu
         this.add(aktivGering);
         this.add(aktivModerat);
         this.add(aktivIntensiv);
@@ -219,18 +223,15 @@ public class FrameGuiPraktikum23 extends JFrame {
         vorerkrankungEingabe.setBounds(400, 370, 100, 30);
         vorerkrankungEingabe.setVisible(false);
         this.add(vorerkrankungEingabe);
-        ActionListener actionListener = new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                JRadioButton source = (JRadioButton) e.getSource();
-                // Überprüfe, welcher Radio Button ausgewählt wurde
-                if (source == vorerkrankJa){
-                    vorerkrankungEingabe.setVisible(true);
-                }
-                if (source == vorerkrankNein){
-                    vorerkrankungEingabe.setText("");
-                    vorerkrankungEingabe.setVisible(false);
-                }
+        ActionListener actionListener = e -> {
+            JRadioButton source = (JRadioButton) e.getSource();
+            // Überprüfe, welcher Radio Button ausgewählt wurde
+            if (source == vorerkrankJa){
+                vorerkrankungEingabe.setVisible(true);
+            }
+            if (source == vorerkrankNein){
+                vorerkrankungEingabe.setText("");
+                vorerkrankungEingabe.setVisible(false);
             }
         };
         // Füge den ActionListener zu den Buttons hinzu
@@ -400,23 +401,19 @@ public class FrameGuiPraktikum23 extends JFrame {
         }
 
         // Event-Listener für die Radio-Buttons
-        optionMMOL.addItemListener(new ItemListener() {
-            public void itemStateChanged(ItemEvent e) {
-                if (e.getStateChange() == ItemEvent.SELECTED) {
-                    FrameGuiPraktikum23.this.blutzuckerwertEinheit.setText("mmol/l");
-                    double blutzucker = Double.parseDouble(FrameGuiPraktikum23.this.blutzuckerwertEingabe.getText());
-                    FrameGuiPraktikum23.this.blutzuckerwertEingabe.setText(String.valueOf(blutzucker / 18.0));
-                }
+        optionMMOL.addItemListener(e -> {
+            if (e.getStateChange() == ItemEvent.SELECTED) {
+                FrameGuiPraktikum23.this.blutzuckerwertEinheit.setText("mmol/l");
+                double blutzucker = Double.parseDouble(FrameGuiPraktikum23.this.blutzuckerwertEingabe.getText());
+                FrameGuiPraktikum23.this.blutzuckerwertEingabe.setText(String.valueOf(blutzucker / 18.0));
             }
         });
 
-        optionMG.addItemListener(new ItemListener() {
-            public void itemStateChanged(ItemEvent e) {
-                if (e.getStateChange() == ItemEvent.SELECTED) {
-                    FrameGuiPraktikum23.this.blutzuckerwertEinheit.setText("mg/dl");
-                    double blutzucker = Double.parseDouble(FrameGuiPraktikum23.this.blutzuckerwertEingabe.getText());
-                    FrameGuiPraktikum23.this.blutzuckerwertEingabe.setText(String.valueOf(blutzucker * 18.0));
-                }
+        optionMG.addItemListener(e -> {
+            if (e.getStateChange() == ItemEvent.SELECTED) {
+                FrameGuiPraktikum23.this.blutzuckerwertEinheit.setText("mg/dl");
+                double blutzucker = Double.parseDouble(FrameGuiPraktikum23.this.blutzuckerwertEingabe.getText());
+                FrameGuiPraktikum23.this.blutzuckerwertEingabe.setText(String.valueOf(blutzucker * 18.0));
             }
         });
 
@@ -491,6 +488,16 @@ public class FrameGuiPraktikum23 extends JFrame {
             }
 
             // Daten validieren
+            if (selectedDate.compareTo(currentDateComparable) > 0){
+                JOptionPane.showMessageDialog(this, "Geben Sie ein gültiges Geburtsdatum ein!"); // Ausgabe: Ungültiger Double-Wert
+                return -1;
+            }
+            try {
+                blutzucker = String.valueOf(Double.parseDouble(blutzucker));
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(this, "Bitte benutzen Sie zulässige Werte für den Blutzuckerwert!"); // Ausgabe: Ungültiger Double-Wert
+                return -1;
+            }
             if (name.isEmpty() || vorname.isEmpty() || selectedDate == null || blutzucker.isEmpty() ||
                     alkoholgenuss.isEmpty() || koerperlicheAktivitaet.isEmpty() || vorerkrankung.isEmpty() ||
                     (vorerkrankung.equals("ja") && vorerkrankungDetails.isEmpty())) {

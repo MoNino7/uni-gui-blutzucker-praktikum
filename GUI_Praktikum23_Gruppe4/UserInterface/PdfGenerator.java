@@ -40,6 +40,7 @@ public class PdfGenerator {
             patientSmt.setString(2, vorname);
             ResultSet patientRs = patientSmt.executeQuery();
 
+
             if (!patientRs.next()) {
                 JOptionPane.showMessageDialog(null, "Patient nicht gefunden: " + name + " " + vorname);
                 conn.close();
@@ -49,7 +50,7 @@ public class PdfGenerator {
             String geburtstag = patientRs.getString("geburtstag");
 
             String sql = "SELECT datum, uhrzeit, blutzucker, blutzucker_einheit FROM patienten " +
-                    "WHERE name = ? AND vorname = ? AND datum >= date('now', '-31 days') ORDER BY datum, uhrzeit";
+                    "WHERE name = ? AND vorname = ? ORDER BY datum, uhrzeit";
             PreparedStatement stmt = conn.prepareStatement(sql);
             stmt.setString(1, name);
             stmt.setString(2, vorname);
@@ -86,7 +87,8 @@ public class PdfGenerator {
 
             String pdfPath = "./resources/PDF_Ausgabe/BlutzuckerWert_" + name + "_" + vorname + ".pdf";
             Document document = new Document();
-            PdfWriter.getInstance(document, new FileOutputStream(pdfPath));
+            FileOutputStream fos = new FileOutputStream(pdfPath);
+            PdfWriter writer = PdfWriter.getInstance(document, fos);
             document.open();
 
             Paragraph header = new Paragraph("Patienteninformationen\n\n", FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16));
@@ -117,6 +119,8 @@ public class PdfGenerator {
             document.add(pdfTable);
             document.close();
             conn.close();
+            fos.flush(); // Stellt sicher, dass der Stream geflasht wird
+            fos.close(); // Schließt den Stream
             return 0;
 
         } catch (Exception ex) {
