@@ -24,8 +24,8 @@ public class FrameGuiPraktikum23 extends JFrame {
     private final JTextField mahlzeitengroesseEingabe;
     private final JTextField medikationEingabe;
     private final JTextField bemerkungenEingabe;
-    protected final JTextField nameEingabe;
-    protected final JTextField vornameEingabe;
+    private final JTextField nameEingabe;
+    private final JTextField vornameEingabe;
 
     private JTextField blutzuckerwertEingabe;
     private JTextField blutzuckerwertEinheit;
@@ -35,21 +35,21 @@ public class FrameGuiPraktikum23 extends JFrame {
     private JRadioButton optionMG = new JRadioButton("mg/dl");
     private JRadioButton alkNie = new JRadioButton("nie");
     private JRadioButton alkSelten = new JRadioButton( "selten");
-    ButtonGroup alkGroup;
+    private ButtonGroup alkGroup;
 
     private JRadioButton alkOft = new JRadioButton("oft");
     private JRadioButton aktivGering = new JRadioButton("gering");
     private JRadioButton aktivModerat = new JRadioButton("moderat");
     private JRadioButton aktivIntensiv = new JRadioButton("intensiv");
-    ButtonGroup aktivitaetGroup;
+    private ButtonGroup aktivitaetGroup;
 
     private JRadioButton vorerkrankJa = new JRadioButton("Ja");
     private JRadioButton vorerkrankNein = new JRadioButton("Nein");
-    ButtonGroup vorerkrankungenGroup;
+    private ButtonGroup vorerkrankungenGroup;
 
     private JDateChooser dateChooser;
     private JButton auswerten;
-    PdfGenerator pdfGenerator;
+    private PdfGenerator pdfGenerator;
     private Date currentDateComparable;
 
 
@@ -194,6 +194,9 @@ public class FrameGuiPraktikum23 extends JFrame {
         this.add(medikationEingabe);
 
         aktivGering.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        aktivModerat.setFocusable(false);
+        aktivGering.setFocusable(false);
+        aktivIntensiv.setFocusable(false);
         aktivModerat.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
         aktivIntensiv.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
         aktivGering.setBounds(300, 330, 60, 30); // x=50, y=30, Breite=100, Höhe=20
@@ -212,6 +215,8 @@ public class FrameGuiPraktikum23 extends JFrame {
 
         vorerkrankNein.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
         vorerkrankJa.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        vorerkrankNein.setFocusable(false);
+        vorerkrankJa.setFocusable(false);
         vorerkrankNein.setBounds(300, 370, 60, 30);
         vorerkrankJa.setBounds(360,370, 40, 30);
         vorerkrankungenGroup = new ButtonGroup();
@@ -239,8 +244,11 @@ public class FrameGuiPraktikum23 extends JFrame {
         vorerkrankNein.addActionListener(actionListener);
 
         alkNie.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        alkNie.setFocusable(false);
         alkSelten.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        alkSelten.setFocusable(false);
         alkOft.setFont(new java.awt.Font("Arial", java.awt.Font.BOLD, 11));
+        alkOft.setFocusable(false);
         alkNie.setBounds(300, 410, 60,30);
         alkSelten.setBounds(360,410,70,30);
         alkOft.setBounds(430, 410, 70, 30);
